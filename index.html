@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071827">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Navy LS Challenge">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Navy LS Challenge</title>
+<style>
+:root{color-scheme:dark;--navy:#071827;--panel:#10283a;--panel2:#16364c;--gold:#e0b65d;--ink:#f4f7fa;--muted:#b5c5d1;--green:#55c58a;--red:#ef7777}
+*{box-sizing:border-box} body{margin:0;background:radial-gradient(ellipse at top,#163c54 0,#071827 55%);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer} .app{max-width:720px;margin:auto;padding:env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:12px;padding:18px 0 14px;border-bottom:1px solid #ffffff22}
+.emblem{width:48px;height:48px;border:2px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-size:25px}
+.brand{font-weight:850;letter-spacing:.07em;font-size:14px}.sub{color:var(--muted);font-size:12px;margin-top:3px}
+.pill{margin-left:auto;border:1px solid #55c58a88;color:var(--green);border-radius:20px;padding:6px 9px;font-size:10px;font-weight:800;letter-spacing:.08em}
+.hero{padding:26px 2px 18px}.eyebrow{color:var(--gold);font-size:11px;font-weight:800;letter-spacing:.16em}
+h1{font-size:clamp(30px,8vw,48px);line-height:1.02;margin:10px 0}.hero p{color:var(--muted);line-height:1.5;margin:10px 0 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:15px 0}
+.stat,.panel{background:linear-gradient(145deg,#15344a,#0d2435);border:1px solid #ffffff18;border-radius:16px}
+.stat{padding:13px 12px}.stat strong{display:block;font-size:24px;color:var(--gold)}.stat span{font-size:10px;color:var(--muted);letter-spacing:.08em}
+.panel{padding:17px;margin:13px 0}.panel h2{font-size:18px;margin:0 0 8px}.panel p{color:var(--muted);line-height:1.5;margin:7px 0}
+.btn{border:0;border-radius:12px;padding:14px 16px;background:linear-gradient(135deg,#e8c574,#c99a3c);color:#102132;font-weight:850;width:100%;margin-top:10px;box-shadow:0 5px 18px #0003}
+.btn.secondary{background:#21445a;color:var(--ink);border:1px solid #ffffff22;box-shadow:none}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.mission-top{display:flex;justify-content:space-between;align-items:center;color:var(--gold);font-size:11px;font-weight:850;letter-spacing:.12em}
+.progress{height:7px;background:#ffffff18;border-radius:9px;overflow:hidden;margin:12px 0 18px}.progress div{height:100%;background:var(--green);width:0;transition:width .2s}
+.choice{display:block;width:100%;text-align:left;padding:14px;border-radius:12px;border:1px solid #ffffff26;background:#122e42;color:var(--ink);margin:9px 0;line-height:1.35}
+.choice:active{transform:scale(.99)}.choice.correct{border-color:var(--green);background:#174535}.choice.wrong{border-color:var(--red);background:#4a252b}
+.feedback{padding:13px;border-radius:12px;background:#ffffff10;margin-top:12px;line-height:1.45}
+.tag{font-size:10px;color:var(--gold);letter-spacing:.12em;font-weight:800}
+.footer{color:#8299a9;text-align:center;font-size:11px;padding:20px 8px;line-height:1.5}
+.install{border:1px solid #e0b65d77;background:#3b321e;padding:14px;border-radius:14px;line-height:1.45;color:#f8e7bf}
+ul{padding-left:20px;color:var(--muted);line-height:1.7}
+.hidden{display:none!important}
+nav{display:flex;gap:8px;margin:14px 0}nav button{flex:1;padding:11px 7px;border-radius:10px;border:1px solid #ffffff22;background:#10283a;color:var(--muted);font-size:12px;font-weight:700}nav button.active{color:var(--gold);border-color:var(--gold)}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="emblem">⚓</div><div><div class="brand">UNITED STATES NAVY</div><div class="sub">LOGISTICS SPECIALIST • TRAINING SIMULATOR</div></div><div class="pill">OFFLINE READY</div></header>
+<section class="hero">
+<div class="eyebrow">FLEET READINESS STARTS HERE</div>
+<h1>LS CHALLENGE</h1>
+<p>Manage supplies. Protect accountability. Keep the mission moving. Train through realistic, fictional shipboard logistics scenarios.</p>
+</section>
+<div class="stats">
+<div class="stat"><strong id="score">0</strong><span>CAREER POINTS</span></div>
+<div class="stat"><strong id="rank">E-1</strong><span>TRAINING RANK</span></div>
+<div class="stat"><strong id="completed">0/8</strong><span>MISSIONS</span></div>
+</div>
+<nav><button class="active" data-tab="missions">MISSIONS</button><button data-tab="career">CAREER</button><button data-tab="about">ABOUT</button></nav>
+<main id="missions">
+<div class="panel" id="mission-list"><div class="tag">YOUR ASSIGNMENT</div><h2>Choose a training mission</h2><p>Complete scenarios to earn points and advance your training rank.</p><div id="mission-buttons"></div></div>
+<div class="panel hidden" id="play-panel"></div>
+</main>
+<main id="career" class="hidden">
+<div class="panel"><div class="tag">CAREER TRACK</div><h2>Build your LS skills</h2><p>Training ranks are game progression only and do not represent official Navy advancement or qualifications.</p><ul><li><b>E-1 Seaman Recruit:</b> Learn accountability basics</li><li><b>E-2 Seaman Apprentice:</b> Handle routine requests</li><li><b>E-3 Seaman:</b> Reconcile inventory</li><li><b>E-4 Petty Officer Third Class:</b> Coordinate supply work</li><li><b>E-5 Petty Officer Second Class:</b> Lead a scenario team</li><li><b>E-6 Petty Officer First Class:</b> Manage competing priorities</li><li><b>E-7 Chief Petty Officer:</b> Demonstrate advanced judgment</li></ul></div>
+</main>
+<main id="about" class="hidden">
+<div class="panel"><div class="tag">TRAINING NOTICE</div><h2>About this simulator</h2><p>This is an independent educational game, not an official U.S. Navy product. Scenarios are fictional and simplified for learning.</p><p>It does not replace current Navy instructions, command guidance, formal LS training, or authorized supply systems. Never enter real operational, personal, or sensitive information.</p><h2 style="margin-top:18px">Install on iPhone</h2><div class="install"><b>Safari → Share → Add to Home Screen</b><br>Open this game from its hosted website in Safari. Tap the Share icon, choose “Add to Home Screen,” then tap Add. Launch it from the new icon. After the first successful load, the game shell and missions are available offline.</div></div>
+</main>
+<div class="footer">HONOR • COURAGE • COMMITMENT<br>Training scenarios only • Not affiliated with or endorsed by the U.S. Department of the Navy</div>
+</div>
+<script>
+const missions=[
+{title:"Emergency Parts Request",area:"REQUISITIONS",desc:"A department requests 20 replacement parts. Your inventory shows 12 on hand and no confirmed replenishment date.",q:"What is the best response?",a:["Issue 12, document the remaining 8 as a shortage, and coordinate the outstanding requirement.","Record 20 issued so the request appears complete.","Ignore the request until the next inventory."],correct:0,why:"Correct. Issue only what is available, document the shortfall accurately, and communicate the remaining requirement through the proper chain."},
+{title:"Inventory Discrepancy",area:"ACCOUNTABILITY",desc:"A count shows 45 items, but the inventory record shows 50.",q:"What should you do first?",a:["Adjust the record immediately without supporting information.","Recount and review transaction history and supporting documents; report the discrepancy as required.","Assume the previous watch made a mistake."],correct:1,why:"Correct. Verify the count, review records, and follow established procedures for reporting and authorized adjustments."},
+{title:"Deployment Loadout",area:"READINESS",desc:"A ship is preparing for deployment. Several departments submit requests while storeroom space is constrained.",q:"How should you prioritize?",a:["Order every requested item without checking existing stock.","Prioritize validated mission-essential needs, check on-hand quantities, and coordinate storage constraints.","Choose only the items that are easiest to obtain."],correct:1,why:"Correct. Validate requirements, use available stock appropriately, and coordinate priorities and space limitations."},
+{title:"Receiving Supplies",area:"RECEIVING",desc:"A delivery arrives. The packing document lists 30 units, but the physical count is 28.",q:"What is the proper action?",a:["Accept and record 30 to match the paperwork.","Document the actual count and discrepancy, then follow receiving and notification procedures.","Send the delivery away without recording anything."],correct:1,why:"Correct. Record what was actually received and process the discrepancy using the applicable receiving procedures."},
+{title:"Storage Inspection",area:"WAREHOUSING",desc:"You notice items stored in a way that blocks access to an emergency route.",q:"What is your priority?",a:["Leave it until the next scheduled inventory.","Move items without considering handling or safety requirements.","Address the immediate safety concern and notify the responsible supervisor; follow local procedures."],correct:2,why:"Correct. Safety comes first. Address the hazard promptly and use the proper supervisory and local procedures."},
+{title:"Document Control",area:"RECORDS",desc:"A coworker asks you to backdate a transaction so the monthly report balances.",q:"What should you do?",a:["Refuse to falsify the record and raise the issue through appropriate channels.","Backdate it if the quantity is correct.","Delete the transaction and start over."],correct:0,why:"Correct. Records must be accurate and truthful. Never falsify dates, quantities, or transactions."},
+{title:"Competing Requests",area:"CUSTOMER SUPPORT",desc:"Two departments need the same limited stock. One request is marked urgent but lacks justification.",q:"What is the best next step?",a:["Give all stock to the first person who asks.","Verify the requirement and urgency with the appropriate points of contact, then follow established priority guidance.","Split the stock evenly without checking either requirement."],correct:1,why:"Correct. Clarify and validate the requirements, then apply authorized priorities and communicate the decision."},
+{title:"End-of-Watch Handoff",area:"COMMUNICATION",desc:"Your watch ends with one unfilled request, a delivery discrepancy, and a pending follow-up.",q:"What makes the strongest turnover?",a:["Tell the next watch to check the computer.","Leave a clear, factual handoff covering status, quantities, actions taken, pending items, and responsible contacts.","Only mention the problem that seems most urgent."],correct:1,why:"Correct. A concise, complete turnover preserves continuity and accountability."}
+];
+let state={score:0,done:[],active:null,answer:null};
+const $=id=>document.getElementById(id);
+function load(){try{const s=JSON.parse(localStorage.getItem("navyLSProgress"));if(s)state={...state,...s}}catch(e){}update()}
+function save(){localStorage.setItem("navyLSProgress",JSON.stringify(state));update()}
+function rank(){const p=state.score;if(p>=700)return"E-7";if(p>=550)return"E-6";if(p>=400)return"E-5";if(p>=280)return"E-4";if(p>=170)return"E-3";if(p>=80)return"E-2";return"E-1"}
+function update(){$("score").textContent=state.score;$("rank").textContent=rank();$("completed").textContent=state.done.length+"/8";renderList()}
+function renderList(){const el=$("mission-buttons");el.innerHTML="";missions.forEach((m,i)=>{const b=document.createElement("button");b.className="btn "+(state.done.includes(i)?"secondary":"");b.textContent=(state.done.includes(i)?"✓  ":"MISSION "+String(i+1).padStart(2,"0")+"  •  ")+m.title;b.onclick=()=>start(i);el.appendChild(b)})}
+function start(i){state.active=i;state.answer=null;$("mission-list").classList.add("hidden");const p=$("play-panel");p.classList.remove("hidden");const m=missions[i];p.innerHTML=`<div class="mission-top"><span>MISSION ${i+1} OF 8</span><span>${m.area}</span></div><div class="progress"><div style="width:${state.done.length/8*100}%"></div></div><h2>${m.title}</h2><p>${m.desc}</p><h3>${m.q}</h3><div id="choices"></div><div id="result"></div><button class="btn secondary" id="back">← Mission list</button>`;m.a.forEach((a,j)=>{const b=document.createElement("button");b.className="choice";b.textContent=String.fromCharCode(65+j)+". "+a;b.onclick=()=>answer(j);$("choices").appendChild(b)});$("back").onclick=back}
+function answer(j){if(state.answer!==null)return;state.answer=j;const m=missions[state.active],ok=j===m.correct;if(ok&&!state.done.includes(state.active)){state.score+=100;state.done.push(state.active);save()}else if(!ok){save()}[...$("choices").children].forEach((b,k)=>{b.disabled=true;if(k===m.correct)b.classList.add("correct");if(k===j&&!ok)b.classList.add("wrong")});$("result").innerHTML=`<div class="feedback"><b>${ok?"MISSION SUCCESS • +100 POINTS":"NOT QUITE • 0 POINTS"}</b><br>${m.why}</div><button class="btn" id="continue">${state.done.length===8?"Review missions":"Return to mission list"}</button>`;$("continue").onclick=back}
+function back(){$("play-panel").classList.add("hidden");$("mission-list").classList.remove("hidden");renderList()}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));b.classList.add("active");["missions","career","about"].forEach(id=>$(id).classList.toggle("hidden",id!==b.dataset.tab))});
+load();
+if("serviceWorker" in navigator && location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}
+</script>
+</body></html>
