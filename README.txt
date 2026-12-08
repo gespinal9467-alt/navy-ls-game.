@@ -6,3 +6,5 @@ Four repeating career missions, selected DD 1348-1A fields with actual publicati
 V7.5: detailed layered SVG portraits, face shape and eye color controls. Existing save keys retained. Illustrative uniforms and grooming, not verified official depictions.
 
 V8: March 2027 LS2 bibliography selector and keyword-based occupational filtering; existing cards are not independently verified. Missing references and glossary coverage are not fabricated. Original PDF import uses local IndexedDB and browser PDF rendering; no original PDFs bundled. Persistent fictional workstation shares records across OOMA, AMSRR and partial DD 1348-1A practice, with audit history and JSON transfer. No official system connectivity. Existing character art and career missions retained; realistic 3D art, full official forms, verified chapter mappings and device testing remain pending. Back up your existing data before replacing files.
+
+V9: shared aviation register, DDD status codes, receipts/cancellations, CANN replacement records, CSV export. Fictional training only. Existing V8 local storage migrated in place.
