@@ -75,4 +75,401 @@ function mission11(i,j){let c=chapters11[i],m=c[2][j],p=open(m);el('h3',c[1]+' �
 function library11(){let p=open('Publication downloads');for(let path of ['4400.1C.pdf','4440.2E.pdf','4441.15L.pdf','DON-SAP-Guide-April-2018-edition.docx']){let a=el('a',path,p);a.href=path;a.download=path;el('p','',p)}el('p','Share only documents authorized for public release. Downloads are static files, not player uploads.',p);btn(p,'Original library / local PDF import',pdf8);btn(p,'Read and listen',audio74)}
 function tile11(name,sub,fn){let b=btn(grid,'',fn);el('strong',name,b);el('small',sub,b)}tile11('Personnel access','Local profile',portal11);tile11('Rank recognition','Enlisted and officer guide',ranks11);tiles[0].onclick=tiles[3].onclick=career11;tiles[9].onclick=nav.children[2].onclick=library11;title.lastChild.textContent=' LS Academy RPG V11';heroText.querySelector('small').textContent='FLEET CAREER SIMULATOR • V11';
 if(window.__lsTest)window.__lsRun=async()=>{const results=[];const check=(name,fn)=>{try{if(!fn())throw Error('Assertion failed');results.push({name,status:'PASS',detail:'Game control and state assertion'});}catch(e){results.push({name,status:'FAIL',detail:e.message});}};const click=t=>{let b=[...panel.querySelectorAll('button')].find(b=>b.textContent===t);if(!b)throw Error('Missing control: '+t);b.click()};const input=(label,v)=>{let l=[...panel.querySelectorAll('label')].find(x=>x.textContent===label);if(!l||!l.nextElementSibling)throw Error('Missing field: '+label);l.nextElementSibling.value=v};let id;check('OOMA create requisition',()=>{workstation8();click('New requirement');id=ws8.rows.at(-1).id;input('Quantity ordered',3);click('Save details / status');return ws8.rows.at(-1).qty===3});check('OOMA to AMSRR transfer',()=>{click('Transfer OOMA register to AMSRR');return ws8.rows.find(r=>r.id===id).inReport&&panel.textContent.includes(id)});check('Partial receipt',()=>{input('Transaction quantity',1);click('Receive quantity');let r=ws8.rows.find(r=>r.id===id);return r.received===1&&outstanding9(r)===2});check('CANN replacement',()=>{input('Other unit','999');click('CANN IN / track replacement');let r=ws8.rows.at(-1);return r.kind==='CANN IN'&&r.sourceDoc===id&&r.replacementDoc===r.id});check('Cancellation',()=>{workstation8('AMSRR',id);input('Transaction quantity',2);input('Receipt / cancellation reference or reason','Test');click('Cancel quantity');return outstanding9(ws8.rows.find(r=>r.id===id))===0});check('Character creation',()=>{creator();let n=panel.querySelector('input');n.value='Diagnostic sailor';n.dispatchEvent(new Event('input'));click('Save sailor');return JSON.parse(localStorage.getItem('ls-v7-profile')).name==='Diagnostic sailor'});check('Career worksheet progression',()=>{mission11(0,0);[...panel.querySelectorAll('input')].forEach((x,i)=>x.value=['TEST','Training filter','2','Reviewed'][i]);click('Submit training worksheet');return JSON.parse(localStorage.getItem('ls11-campaign')).includes('0:0')});for(const grade of ['E5','E6'])check(grade+' exam scoring and save',()=>{activeExamGrade=grade;let v=all[0];runExam([v],0);click(v.a[1]);let r=JSON.parse(localStorage.getItem(grade==='E6'?'ls10-exam-E6':'ls10-exam'));return r.score===1&&r.total===1});check('Publication download controls',()=>{library11();return [...panel.querySelectorAll('a[download]')].length===4});return results;};
+
+// V12 career and study upgrade
+const legacyWorksheet = mission11;
+
+const legacyDiagnostics = window.__lsRun;
+const campaignKey = 'ls11-campaign';
+
+function portal12() {
+  const p = open('Fleet Readiness Academy');
+  const card = el('div', '', p);
+  card.className = 'fleet-access';
+  const emblem = el('img', '', card);
+  emblem.src = 'crossed-keys.svg';
+  emblem.alt = 'Crossed logistics keys';
+  el('h3', 'Personnel access', card);
+  el('p', 'Resume the training profile saved in this browser. Online accounts and player sharing require a backend.', card);
+  el('strong', rank() + ' ' + profile.name, card);
+  btn(card, 'Continue local career', career11);
+  btn(card, 'Customize sailor', creator);
+}
+
+function rankMark12(index) {
+  const star = (x, y) => '<path transform="translate(' + x + ' ' + y + ')" d="M0-10 3-3 10-3 5 2 6 9 0 5-6 9-5 2-10-3-3-3Z"/>';
+  const bird = '<path d="M50 36 45 29 31 27 14 13 29 15 43 20 51 15 57 17 61 21 55 22 68 19 86 13 73 27 58 29 55 36Z"/>';
+  const leaf = '<path d="M49 75V62L36 66 30 57 18 52 23 42 19 31 33 28 35 16 44 19 50 7 56 19 65 16 67 28 81 31 77 42 82 52 70 57 64 66 52 62V75Z"/>';
+  const bar = x => '<rect x="' + x + '" y="18" width="14" height="48" rx="2"/>';
+  const stripes = count => Array.from({length: count}, (_, i) =>
+    '<path d="M' + (32 + i * 13) + ' 49l22-23 6 6-22 23Z"/>').join('');
+  const chief = '<circle cx="50" cy="24" r="5" fill="none" stroke="currentColor" stroke-width="4"/><path d="M50 29v33M40 39h20M28 48q0 16 22 19 22-3 22-19M23 51l5-7 7 7m30 0 7-7 5 7M55 32q-21 8-7 18 14 8-5 15" fill="none" stroke="currentColor" stroke-width="4"/><text x="50" y="55" text-anchor="middle" font-size="9" font-weight="bold">USN</text>';
+  let contents = '';
+  let gold = [6, 7, 8, 9, 12].includes(index);
+  if (index === 1 || index === 2) contents = stripes(index + 1);
+  if (index >= 3 && index <= 5) {
+    contents = bird + Array.from({length:index-2}, (_, i) =>
+      '<path fill="#ef6960" d="M23 0 50 12 77 0v7L50 19 23 7Z" transform="translate(0 ' + (39+i*12) + ')"/>').join('');
+  }
+  if (index >= 6 && index <= 8) contents = chief + (index === 7 ? star(50,8) : index === 8 ? star(30,12) + star(70,12) : '');
+  if (index === 9 || index === 10) contents = bar(43);
+  if (index === 11) contents = bar(33) + bar(53) + '<path d="M47 27h6v4h-6zM47 53h6v4h-6z"/>';
+  if (index === 12 || index === 13) contents = leaf;
+  if (index === 14) contents = '<g transform="translate(0 17) scale(1 1.4)">' + bird + '</g>';
+  if (index >= 15) {
+    const count = index - 14;
+    contents = Array.from({length:count}, (_, i) => star(50+(i-(count-1)/2)*22,42)).join('');
+  }
+  return '<svg aria-hidden="true" viewBox="0 0 100 86" style="color:' +
+    (gold ? '#e9bf68' : '#dae5ed') + '" fill="currentColor">' + contents + '</svg>';
+}
+
+function ranks12() {
+  const p = open('Rank recognition');
+  const groups = [
+    ['Enlisted', ['SR','SA','SN','LS3','LS2','LS1','LSC','LSCS','LSCM'], ['No device','Two stripes','Three stripes','Eagle and one chevron','Eagle and two chevrons','Eagle and three chevrons','Fouled anchor','Anchor and one star','Anchor and two stars']],
+    ['Commissioned officers', ['ENS','LTJG','LT','LCDR','CDR','CAPT','RDML','RADM','VADM','ADM'], ['Gold bar','Silver bar','Two silver bars','Gold oak leaf','Silver oak leaf','Silver eagle','One star','Two stars','Three stars','Four stars']]
+  ];
+  el('p', 'Illustrated recognition guide. Devices vary by uniform.', p);
+  let index = 0;
+  for (const [heading, names, marks] of groups) {
+    el('h3', heading, p);
+    const list = el('div', '', p);
+    list.className = 'rank-gallery';
+    names.forEach((name, i) => {
+      const item = el('div', '', list);
+      el('div', '', item).innerHTML = rankMark12(index++);
+      el('strong', (heading === 'Enlisted' ? 'E-' : 'O-') + (i+1) + ' · ' + name, item);
+      el('small', marks[i], item);
+    });
+  }
+}
+
+const missionBriefs12 = [
+  [
+    ['The transfer truck is waiting at the pier. Rivera asks you to clear the issue document before the driver leaves.', 'DD 1348-1A issue / release', 'TRN-014', 'Hydraulic filter', 2, 'Release to receiving', 'Match the shipping line to the transfer record before releasing the package.'],
+    ['A delivery is at the cage. The packing list says six filters and you count four.', 'Receipt record', 'TRN-026', 'Hydraulic filter', 4, 'Record partial receipt', 'Post the quantity physically received and leave the balance open.'],
+    ['The bin card shows twelve valve seals. A second count finds ten.', 'Physical inventory count', 'TRN-038', 'Valve seal', 10, 'Record recount and investigate', 'Record the verified count and investigate before changing the stock record.'],
+    ['A crate arrives with a broken seal. Two cable kits are damaged.', 'Supply discrepancy worksheet', 'TRN-041', 'Cable kit', 2, 'Segregate and document damage', 'Document the damaged quantity and hold the affected material.']
+  ],
+  [
+    ['Maintenance opens a simulated job and requests a starter control relay. The ready-for-issue shelf is empty.', 'Aviation material request', 'TRN-071', 'Starter control relay', 2, 'Route requisition to material control', 'Create a training requisition and track it in the OOMA register.'],
+    ['One of two starter control relays arrives on the morning delivery.', 'Aviation partial receipt', 'TRN-071', 'Starter control relay', 1, 'Record partial receipt', 'Post one receipt and retain the remaining requirement.'],
+    ['Maintenance confirms the second relay is no longer required. The first relay has already been posted as received.', 'Aviation cancellation', 'TRN-071', 'Starter control relay', 1, 'Cancel outstanding balance', 'Cancel only the open balance and preserve the receipt history.'],
+    ['A simulated component transfer restored a trainer to service. The source unit now needs a replacement relay.', 'CANN replacement tracking', 'TRN-074', 'Starter control relay', 1, 'Track linked replacement', 'Link the replacement requirement to the source document and carry it forward in the report.']
+  ],
+  [
+    ['The OOMA handoff lists three open training demands, including the relay replacement.', 'OOMA turnover worksheet', 'TRN-081', 'Open material requirements', 3, 'Transfer open register to AMSRR', 'Retain the source identifiers so the watch can trace each demand.'],
+    ['AMSRR shows two records awaiting reconciliation against the issue documentation.', 'AMSRR reconciliation worksheet', 'TRN-082', 'Unreconciled records', 2, 'Reconcile against source documents', 'Compare each record to its source before closing the handoff.']
+  ]
+];
+
+function scenario12(i, j) {
+  const groups = {0: 0, 7: 1, 8: 2};
+  return missionBriefs12[groups[i]]?.[j];
+}
+
+const watchBriefs12 = {
+  1: ['The receiving cage has two nearly identical valve assemblies. Morgan needs the part number checked before the item is issued.', 'The warehouse record and the packing slip disagree. Morgan asks you to document the mismatch before either record is changed.'],
+  2: ['Taylor reviews an urgent purchase request with you. Record the supply need and the supporting information before sending it for approval.', 'Two fictional vendors quoted the same item on different delivery schedules. Record the evidence behind your recommendation.'],
+  3: ['The afternoon truck arrives with a wet carton. Rivera asks you to record the inspected quantity and the condition of the goods.', 'The night crew moved the cartons to an alternate bin. Reconcile the locator record before the next issue.'],
+  4: ['The morning count and the stock record differ. Taylor asks you to verify the physical balance before requesting an adjustment.', 'Two receipts posted after the count was closed. Trace the document sequence before reporting the stock balance.'],
+  5: ['Morgan needs a funding check before a request leaves the supply office. Record which authorization supports the amount.', 'At watch turnover the running balance differs from the expenditure record. Check each entry against its source document.'],
+  6: ['Davis asks you to check a synthetic COSAL entry against the equipment record before accepting the spare allowance.', 'A simulated work center reports a part swap. Trace the transaction to its issue document and record the remaining balance.'],
+  9: ['Davis requests a sample of recent transactions for a training audit. Follow one record from requirement through disposition.', 'A new watchstander is preparing a turnover brief. Record the open requirements they should bring to the next watch.']
+};
+
+function mission12(i, j) {
+  const scenario = scenario12(i, j);
+  if (!scenario) {
+    legacyWorksheet(i, j);
+    const brief = watchBriefs12[i]?.[j];
+    if (brief) {
+      const briefing = document.createElement('blockquote');
+      briefing.className = 'watch-brief';
+      briefing.textContent = brief;
+      panel.querySelector('h3').after(briefing);
+    }
+    return;
+  }
+  const [brief, formName, documentNumber, material, quantity, action, debrief] = scenario;
+  const p = open(chapters11[i][2][j]);
+  const log = el('blockquote', brief, p);
+  log.className = 'watch-brief';
+  el('small', chapters11[i][1] + ' · Watch briefing', log);
+  el('p', 'Source record ' + documentNumber + ' · ' + material, p);
+  const form = el('form', '', p);
+  form.className = 'watch-form';
+  el('h3', formName, form);
+  el('small', 'Fictional training worksheet', form);
+  function field12(labelText, kind) {
+    const label = el('label', labelText, form);
+    const input = el('input', '', label);
+    input.type = kind;
+    input.required = true;
+    return input;
+  }
+  const doc = field12('Source document number', 'text');
+  const item = field12('Material or record description', 'text');
+  const count = field12('Quantity to record', 'number');
+  count.min = 1;
+  count.step = 1;
+  const label = el('label', 'Disposition', form);
+  const disposition = el('select', '', label);
+  disposition.required = true;
+  disposition.add(new Option('Select an action', ''));
+  shuffle([action, 'Close the entire requirement', 'Defer without recording']).forEach(value => disposition.add(new Option(value, value)));
+  const feedback = el('p', '', form);
+  feedback.setAttribute('role', 'status');
+  const submit = el('button', 'Submit for review', form);
+  submit.type = 'submit';
+  const next = btn(p, 'Next assignment', () => j+1<chapters11[i][2].length ? mission11(i,j+1) : career11());
+  next.hidden = true;
+  form.onsubmit = event => {
+    event.preventDefault();
+    if (doc.value.trim().toUpperCase() !== documentNumber || norm(item.value) !== norm(material)) {
+      feedback.textContent = 'Check the document number and material against the source record.';
+      return;
+    }
+    if (+count.value !== quantity || disposition.value !== action) {
+      feedback.textContent = 'Recheck the count and what should remain open before selecting a disposition.';
+      return;
+    }
+    const key = i + ':' + j;
+    const completed = JSON.parse(localStorage.getItem(campaignKey) || '[]');
+    if (!completed.includes(key)) {
+      localStorage.setItem(campaignKey, JSON.stringify([...completed, key]));
+      reward(100, 'Campaign: ' + formName);
+    }
+    feedback.textContent = debrief;
+    next.hidden = false;
+  };
+  if (i === 0 && j === 0) btn(p, 'Open DD 1348-1A reference trainer', forms74);
+  if (i >= 7) {
+    btn(p, 'Open OOMA training register', () => workstation8('OOMA'));
+    btn(p, 'Open AMSRR training register', () => workstation8('AMSRR'));
+  }
+  btn(p, 'Consult publication reader', audio74);
+}
+
+const publicDownloads12 = [
+  ['4440.2E.pdf', 'Aviation Supply Operations Manual'],
+  ['4400.1C.pdf', 'Surface Force Supply Procedures'],
+  ['4441.15L.pdf', 'Aviation Consolidated Allowance List'],
+  ['DON-SAP-Guide-April-2018-edition.docx', 'DON Simplified Acquisition Procedures Guide']
+];
+
+function library12() {
+  const p = open('Publication downloads');
+  el('p', 'Download the four publications included with the Academy. Installed publication text is also available in the reader.', p);
+  const collection = el('ul', '', p);
+  collection.className = 'pub-downloads';
+  publicDownloads12.forEach(([path, title]) => {
+    const li = el('li', '', collection);
+    el('strong', title, li);
+    const link = el('a', 'Download ' + path, li);
+    link.href = './' + path;
+    link.download = path;
+  });
+  btn(p, 'Local PDF library / import', pdf8);
+  btn(p, 'Read and listen', audio74);
+}
+
+const examKey12 = grade => grade === 'E6' ? 'ls10-exam-E6' : 'ls10-exam';
+
+function review12(grade) {
+  const p = open(grade.replace('E', 'E-') + ' · Review missed questions');
+  const saved = JSON.parse(localStorage.getItem(examKey12(grade)) || 'null');
+  if (!saved) return el('p', 'Complete a practice session to start a review.', p);
+  const missed = saved.answers.filter(answer => !answer.ok && answer.v);
+  el('p', saved.score + ' / ' + saved.total + ' correct · ' + missed.length + ' missed among answered questions', p);
+  if (missed.length) btn(p, 'Retake missed questions', () => {
+    activeExamGrade = grade;
+    runExam(shuffle(missed.map(({v}) => v)), 0);
+  });
+  missed.forEach(({v}) => {
+    const card = el('article', '', p);
+    el('h3', v.a[0], card);
+    el('p', v.a[1] + ' · ' + v.a[2], card);
+    const chapter = PUBS[v.p]?.sections[v.c]?.title;
+    el('small', [v.pub, chapter, v.a[3] && 'PDF page ' + v.a[3]].filter(Boolean).join(' · '), card);
+    if (PUBS[v.p] && chapter) btn(card, 'Open source chapter', () => {
+      audio74();
+      const [pub, section] = panel.querySelectorAll('select');
+      pub.value = v.p;
+      pub.onchange();
+      section.value = v.c;
+      section.onchange();
+    });
+  });
+}
+
+advancementMenu = function () {
+  const p = open('Advancement study and practice');
+  [['E5', 'LS2 · E-5', exam8], ['E6', 'LS1 · E-6', exam6]].forEach(([grade, title, setup]) => {
+    const row = el('section', '', p);
+    row.className = 'study-grade';
+    el('h3', title, row);
+    btn(row, 'Study, bibliography and exam', () => {
+      activeExamGrade = grade;
+      setup();
+    });
+    btn(row, 'Review missed questions', () => review12(grade));
+  });
+};
+
+const oldAvatar12 = avatar;
+let portraitInstance12 = 0;
+avatar = function () {
+  const prefix = 'sailor-' + (++portraitInstance12) + '-';
+  return oldAvatar12().replace(/\b(id="|url\(#)(bg|skin|hair|cloth)\b/g, '$1' + prefix + '$2')
+    .replace('</svg>', '<path d="M27 216 48 197M165 216l-21-19M81 183l15 12 15-12" fill="none" stroke="#adbdc2" opacity=".26"/><g fill="#ffe6ce" opacity=".16"><ellipse cx="65" cy="102" rx="9" ry="4"/><ellipse cx="128" cy="102" rx="9" ry="4"/></g></svg>');
+};
+creator = function () {
+  const p = open('Create your sailor');
+  p.classList.add('sailor-creator');
+  const original = profile;
+  const draft = {...original, face: original.face || 'Balanced', eye: original.eye || 'Brown'};
+  const preview = el('div', '', p);
+  preview.id = 'avatarPreview';
+
+  function paint() {
+    profile = draft;
+    try {
+      preview.innerHTML = avatar();
+    } finally {
+      profile = original;
+    }
+  }
+
+  const nameLabel = el('label', 'Sailor name', p);
+  const name = el('input', '', nameLabel);
+  name.value = draft.name;
+  name.maxLength = 30;
+
+  function setting(labelText, key, values, update) {
+    const select = el('select', '', el('label', labelText, p));
+    setOptions(select, key, values);
+    select.onchange = () => {
+      draft[key] = select.value;
+      if (update) update();
+      paint();
+    };
+    return select;
+  }
+
+  function setOptions(select, key, values) {
+    select.replaceChildren(...values.map(value => new Option(value)));
+    if (values.includes(String(draft[key]))) select.value = String(draft[key]);
+    else draft[key] = select.value;
+  }
+
+  const hairStyles = {
+    Male: ['Buzz cut','Crew cut','High and tight','Short fade','Short side part','Short curls','Shaved'],
+    Female: ['Low bun','Ponytail','Single braid','Cornrows','Locs','Pixie cut','Short bob','Natural curls','Twisted updo']
+  };
+  const facialStyles = ['Clean-shaven','Regulation mustache','Beard — simulated medical waiver','Beard — simulated religious accommodation'];
+  setting('Character type', 'gender', ['Male','Female'], () => {
+    setOptions(hair, 'hair', hairStyles[draft.gender]);
+    if (draft.gender === 'Female') draft.beard = 'Clean-shaven';
+    beard.value = draft.beard;
+    beard.parentElement.hidden = draft.gender === 'Female';
+  });
+  setting('Face shape', 'face', ['Balanced','Angular','Soft']);
+  setting('Eye color', 'eye', ['Brown','Blue','Green','Hazel']);
+  setting('Skin tone', 'skin', ['Light','Medium','Tan','Dark']);
+  const hair = setting('Hair style', 'hair', hairStyles[draft.gender]);
+  setting('Natural hair color', 'color', ['Black','Brown','Blonde','Auburn','Gray']);
+  const beard = setting('Facial hair', 'beard', facialStyles);
+  beard.parentElement.hidden = draft.gender === 'Female';
+  setting('Uniform', 'uniform', ['Working uniform','Service uniform','Dress uniform']);
+  setting('Starting paygrade', 'base', Array.from({length:9}, (_,i) => String(i+1)));
+  el('p', 'Illustrated grooming presets. Beard options model simulated authorization.', p);
+  btn(p, 'Save sailor', () => {
+    Object.assign(original, draft, {name:name.value.trim() || 'Sailor'});
+    saveProfile();
+    close();
+  });
+  paint();
+};
+
+const legacyOpen12 = open;
+open = function (title) {
+  panel.classList.remove('sailor-creator');
+  return legacyOpen12(title);
+};
+
+mission11 = mission12;
+library11 = library12;
+portal11 = portal12;
+ranks11 = ranks12;
+tiles[9].onclick = nav.children[2].onclick = library12;
+tiles[6].onclick = advancementMenu;
+[...grid.querySelectorAll('button')].forEach(tile => {
+  const label = tile.querySelector('strong')?.textContent;
+  if (label === 'Personnel access') tile.onclick = portal12;
+  if (label === 'Rank recognition') tile.onclick = ranks12;
+  if (/advancement/i.test(label || '')) tile.onclick = advancementMenu;
+});
+title.lastChild.textContent = ' LS Academy RPG V12';
+heroText.querySelector('small').textContent = 'FLEET CAREER SIMULATOR · V12';
+const heroEmblem12 = heroText.querySelector('img');
+heroEmblem12.src = 'crossed-keys.svg';
+heroEmblem12.alt = 'Crossed logistics keys';
+refresh();
+
+if (legacyDiagnostics) {
+  window.__lsRun = async () => {
+    let results;
+    mission11 = legacyWorksheet;
+    try {
+      results = await legacyDiagnostics();
+    } finally {
+      mission11 = mission12;
+    }
+    const check = (name, verify) => {
+      try {
+        if (!verify()) throw Error('Assertion failed');
+        results.push({name, status:'PASS', detail:'V12 game control and state assertion'});
+      } catch (error) {
+        results.push({name, status:'FAIL', detail:error.message});
+      }
+    };
+    check('Local personnel portal', () => {
+      portal12();
+      return panel.querySelector('img').getAttribute('src') === 'crossed-keys.svg' && !panel.querySelector('input[type=password]');
+    });
+    check('Enlisted and officer insignia', () => {
+      ranks12();
+      return panel.querySelectorAll('.rank-gallery svg').length === 19;
+    });
+    check('Aviation worksheet validates answers and preserves campaign IDs', () => {
+      mission12(7,0);
+      const [doc, item, quantity] = panel.querySelectorAll('form input');
+      const disposition = panel.querySelector('form select');
+      doc.value = 'TRN-071';
+      item.value = 'Starter control relay';
+      quantity.value = 1;
+      disposition.value = 'Route requisition to material control';
+      const submit = panel.querySelector('button[type=submit]');
+      submit.click();
+      if (JSON.parse(localStorage.getItem(campaignKey)).includes('7:0')) return false;
+      quantity.value = 2;
+      submit.click();
+      const xp = st.xp;
+      submit.click();
+      const completed = JSON.parse(localStorage.getItem(campaignKey));
+      return completed.includes('0:0') && completed.includes('7:0') && st.xp === xp;
+    });
+    check('E-5 and E-6 review use independent saved results', () => {
+      localStorage.setItem(examKey12('E5'), JSON.stringify({score:0,total:1,answers:[{ok:false,v:all[0]}]}));
+      review12('E5');
+      const missed = panel.textContent.includes(all[0].a[0]);
+      review12('E6');
+      return missed && !panel.textContent.includes(all[0].a[0]) && panel.textContent.includes('1 / 1 correct');
+    });
+    return results;
+  };
+}
+
 })();

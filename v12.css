@@ -1,0 +1,36 @@
+[hidden] { display: none !important; }
+.fleet-access {
+  background: linear-gradient(90deg, #071c2bf5, #071c2bd9), url("fleet-hero.jpg") center / cover;
+  border: 1px solid #bc9b54;
+  border-radius: 16px;
+  padding: clamp(1rem, 5vw, 3rem);
+  color: #f5f2eb;
+  max-width: 46rem;
+}
+.fleet-access img { width: 90px; height: 90px; }
+.fleet-access h3 { font-size: clamp(1.6rem, 4vw, 2.5rem); margin: 1rem 0 .4rem; }
+.fleet-access strong { display: block; margin: 1rem 0 .5rem; }
+.rank-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(125px,1fr));
+  gap: .65rem;
+}
+.rank-gallery > div, .study-grade, .watch-form, .pub-downloads li {
+  background: #0d2132;
+  color: #eef3f7;
+  border: 1px solid #3c5365;
+  border-radius: 10px;
+  padding: .85rem;
+}
+.rank-gallery > div { text-align: center; }
+.rank-gallery svg { height: 64px; width: 82px; }
+.rank-gallery small, .pub-downloads strong { display: block; }
+.watch-brief { margin: 1rem 0; padding: .9rem; border-inline-start: 3px solid #d5b56a; }
+.watch-brief small { display: block; margin-top: .5rem; }
+.watch-form { max-width: 42rem; }
+.watch-form label, .sailor-creator label { display: block; margin-top: .7rem; }
+.watch-form input, .watch-form select { display: block; width: 100%; box-sizing: border-box; }
+.pub-downloads { padding: 0; list-style: none; }
+.pub-downloads li, .study-grade { margin-block: .7rem; }
+.pub-downloads a { display: inline-block; margin-top: .3rem; color: #ffe399; }
+.sailor-creator #avatarPreview svg { max-width: min(240px, 75vw); }
