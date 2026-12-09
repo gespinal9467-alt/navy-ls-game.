@@ -1,0 +1,1 @@
+(()=>{if(new URLSearchParams(location.search).get('ls-test')!=='1'||window===parent)return;const m=new Map();Object.defineProperty(window,'localStorage',{value:{getItem:k=>m.get(String(k))??null,setItem:(k,v)=>m.set(String(k),String(v)),removeItem:k=>m.delete(String(k))},configurable:false});window.__lsTest=true;window.alert=()=>{};})();
