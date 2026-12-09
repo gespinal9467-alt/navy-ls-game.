@@ -22,19 +22,19 @@ function arcade(){let p=open('Logistics training arcade');btn(p,'Inventory chall
 function challenge(title,generate){let p=open(title),[q,answer]=generate();el('p',q,p);let result=el('p','',p),choices=shuffle([answer,answer+1,answer+5,answer+10]);let buttons=choices.map(v=>btn(p,String(v),()=>{buttons.forEach(b=>b.disabled=true);result.textContent=v===answer?'Correct! +50 XP':'Correct answer: '+answer;if(v===answer){st.xp+=50;save();stats()}btn(p,'Next challenge',()=>challenge(title,generate));btn(p,'Training arcade',arcade)}));}
 function mini(){let p=open('Inventory challenge');let stock=20+Math.floor(Math.random()*70),used=1+Math.floor(Math.random()*15),received=1+Math.floor(Math.random()*15),correct=stock-used+received;el('p',`Your virtual storeroom starts with ${stock} items, issues ${used}, and receives ${received}. What is the expected balance?`,p);let result=el('p','',p);let buttons=shuffle([correct,correct+used,correct-received,correct+received]).filter((v,i,a)=>a.indexOf(v)===i);while(buttons.length<4)buttons.push(Math.max(...buttons)+1);let bs=buttons.map(v=>btn(p,String(v),()=>{bs.forEach(b=>b.disabled=true);result.textContent=v===correct?'Correct! +50 XP':`Expected balance: ${stock} − ${used} + ${received} = ${correct}`;if(v===correct){st.xp+=50;save();stats()}btn(p,'Next challenge',mini)}))}
 let examTimer;function examSetup(){clearInterval(examTimer);let p=open('Advancement exam simulator');let pub=el('select','',p);pub.add(new Option('All publications','-1'));PUBS.forEach((v,i)=>pub.add(new Option(v.name,i)));let chapter=el('select','',p);function fill(){chapter.replaceChildren(new Option('All sections','-1'));if(+pub.value>=0)PUBS[+pub.value].sections.forEach((v,i)=>chapter.add(new Option(v.title,i)))}pub.onchange=fill;fill();let count=el('select','',p);[25,50,100,175].forEach(n=>count.add(new Option(n+' questions',n)));let timing=el('select','',p);timing.add(new Option('Untimed','0'));timing.add(new Option('Timed • 60 seconds per question','60'));btn(p,'Start practice exam',()=>{let cards=shuffle(all.filter(v=>(+pub.value<0||v.p===+pub.value)&&(+chapter.value<0||v.c===+chapter.value)).slice()).slice(0,+count.value);if(!cards.length)return alert('No questions in this section');runExam(cards,+timing.value)});el('small','Practice only; generated distractors are not individually validated.',p)}
-function runExam(cards,seconds){let i=0,answers=[],deadline=Date.now()+cards.length*seconds*1000;function finish(){clearInterval(examTimer);let p=open('Exam results');let correct=answers.filter(a=>a.ok).length;el('h3',`${correct}/${cards.length} • ${Math.round(correct/cards.length*100)}%`,p);el('p',`${answers.length} answered; ${cards.length-answers.length} unanswered`,p);localStorage.setItem(activeExamGrade==='E6'?'ls10-exam-E6':'ls10-exam',JSON.stringify({score:correct,total:cards.length,answers}));answers.forEach(a=>{el('p',a.v.a[0],p);el('small',(a.ok?'Correct: ':'Incorrect; correct answer: ')+a.v.a[1]+' • '+a.v.a[2]+' • '+a.v.pub+' • PDF page '+a.v.a[3],p)});btn(p,'New exam',advancementMenu)}function next(){clearInterval(examTimer);if(i>=cards.length)return finish();let p=open('Practice exam '+(i+1)+' / '+cards.length),v=cards[i];let clock=el('p','',p);if(seconds){let tick=()=>{if(panel.hidden||!clock.isConnected){clearInterval(examTimer);return}let left=Math.ceil((deadline-Date.now())/1000);if(left<=0)return finish();clock.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+' remaining'};examTimer=setInterval(tick,500);tick()}el('p',v.a[0],p);optionsFor(v).forEach(t=>btn(p,t,()=>{answers.push({v,ok:norm(t)===norm(v.a[1])});i++;next()}));btn(p,'End exam',finish)}next()}
+function runExam(cards,seconds){let i=0,answers=[],deadline=Date.now()+cards.length*seconds*1000;function finish(){clearInterval(examTimer);let p=open('Exam results');let correct=answers.filter(a=>a.ok).length;el('h3',`${correct}/${cards.length} • ${Math.round(correct/cards.length*100)}%`,p);el('p',`${answers.length} answered; ${cards.length-answers.length} unanswered`,p);localStorage.setItem(examKey12(activeExamGrade),JSON.stringify({score:correct,total:cards.length,answers}));answers.forEach(a=>{el('p',a.v.a[0],p);el('small',(a.ok?'Correct: ':'Incorrect; correct answer: ')+a.v.a[1]+' • '+a.v.a[2]+' • '+a.v.pub+' • PDF page '+a.v.a[3],p)});btn(p,'New exam',advancementMenu)}function next(){clearInterval(examTimer);if(i>=cards.length)return finish();let p=open('Practice exam '+(i+1)+' / '+cards.length),v=cards[i];let clock=el('p','',p);if(seconds){let tick=()=>{if(panel.hidden||!clock.isConnected){clearInterval(examTimer);return}let left=Math.ceil((deadline-Date.now())/1000);if(left<=0)return finish();clock.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+' remaining'};examTimer=setInterval(tick,500);tick()}el('p',v.a[0],p);optionsFor(v).forEach(t=>btn(p,t,()=>{answers.push({v,ok:norm(t)===norm(v.a[1])});i++;next()}));btn(p,'End exam',finish)}next()}
 refresh();$('setup').hidden=true;
 const extraStyle=el('style','',document.head);extraStyle.textContent=`.training74{background:#e8edf2;color:#172331;padding:12px;border:2px solid #8b9baa;border-radius:5px}.training74 button{background:#d8e1eb;color:#172331;border:1px solid #8395a7;border-radius:3px}.training74 input,.training74 select{background:white;color:#172331;border:1px solid #8799aa}.training74 table{width:100%;border-collapse:collapse;font-size:13px}.training74 td,.training74 th{border:1px solid #9aa8b5;padding:7px;text-align:left}.training74 img{max-width:100%}.mission74{border:1px solid #c9a45e;border-radius:12px;padding:14px;margin:12px 0}.mission74 img{width:100%;max-height:180px;object-fit:cover;border-radius:8px}`;
-let journal=[];try{journal=JSON.parse(localStorage.getItem('ls74-journal')||'[]')}catch{};let records=[{id:'TRN-001',item:'Office filter',status:'Pending review'},{id:'TRN-002',item:'Training gasket',status:'Received'}];try{records=JSON.parse(localStorage.getItem('ls74-records')||'null')||records}catch{};let imported=[];let taskReturn=null;function reward(n,label){st.xp+=n;save();stats();journal.push({label,date:new Date().toISOString()});localStorage.setItem('ls74-journal',JSON.stringify(journal))}function download74(name,data){let a=document.createElement('a');let u=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),10000)}
+let journal=[];try{journal=JSON.parse(localStorage.getItem('ls74-journal')||'[]')}catch{};let records=[{id:'TRN-001',item:'Office filter',status:'Pending review'},{id:'TRN-002',item:'Training gasket',status:'Received'}];try{records=JSON.parse(localStorage.getItem('ls74-records')||'null')||records}catch{};let imported=[];let taskReturn=null;function reward(n,label){st.xp+=n;save();stats();journal.push({label,date:new Date().toISOString()});localStorage.setItem('ls74-journal',JSON.stringify(journal));announceCareerMilestone(label)}function download74(name,data){let a=document.createElement('a');let u=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),10000)}
 function terminal(title,logo){let p=open(title),w=el('div','',p);w.className='training74';if(logo){let im=el('img','',w);im.src='ooma-logo.jpg';im.width=70}el('h3',title+' | TRAINING ONLY',w);el('small','Fictional workstation • not official software',w);return w}
 function table74(w,rows){let t=el('table','',w);let h=el('tr','',t);['Record','Material','Status'].forEach(x=>el('th',x,h));rows.forEach(r=>{let tr=el('tr','',t);[r.id,r.item,r.status].forEach(x=>el('td',x,tr))})}
 function ooma74(){let w=terminal('NALCOMIS OOMA',true);el('p','Material Control Register — practice reviewing fictional records.',w);table74(w,records);let sel=el('select','',w);records.forEach((r,i)=>sel.add(new Option(r.id+' • '+r.item,i)));let status=el('select','',w);['Pending review','Reviewed','Received'].forEach(x=>status.add(new Option(x,x)));btn(w,'Save simulated status',()=>{records[+sel.value].status=status.value;localStorage.setItem('ls74-records',JSON.stringify(records));ooma74()});btn(w,'Export training file',()=>download74('ooma-training.json',{type:'LS74-FICTIONAL',records}));btn(w,'Transfer to AMSRR training',()=>{imported=structuredClone(records);amsrr74()});el('p','Reference: NAMP 13.1.4.2(d). Actual permissions and screens vary.',w);if(taskReturn)btn(w,'Return to mission debrief',()=>{let f=taskReturn;taskReturn=null;f()})}
 function amsrr74(){let w=terminal('AMSRR',false);el('p','Aviation Management Supply and Readiness Reporting — fictional reconciliation exercise.',w);let input=el('input','',w);input.type='file';input.accept='.json';let msg=el('p','',w);input.onchange=async()=>{try{let v=JSON.parse(await input.files[0].text());if(v.type!=='LS74-FICTIONAL'||!Array.isArray(v.records)||v.records.length>100||!v.records.every(r=>typeof r.id==='string'&&/^TRN-\d+$/.test(r.id)&&typeof r.item==='string'&&['Pending review','Reviewed','Received'].includes(r.status))||new Set(v.records.map(r=>r.id)).size!==v.records.length)throw Error('Invalid or duplicate training records');imported=v.records;amsrr74()}catch(e){msg.textContent=e.message}};table74(w,imported);btn(w,'Review simulated report',()=>{msg.textContent=imported.length?`${imported.length} fictional records reviewed. ${imported.filter(r=>r.status==='Pending review').length} need review. No official report submitted.`:'Import a simulator file first.'});btn(w,'Back to OOMA',ooma74);el('small','NAMP 5.1.3.4; official import format not verified. Maintenance Control owns AMCR status.',w);if(taskReturn)btn(w,'Return to mission debrief',()=>{let f=taskReturn;taskReturn=null;f()})}
 function forms74(){let w=terminal('Forms & Documentation',false);el('p','DD 1348-1A — intership transfer practice. P-485 Vol I §5008, Figure 5-3.',w);let img=el('img','',w);img.src='form-reference.png';img.alt='Publication example of DD 1348-1A';el('p','Training scenario: 12 boxes of office supplies, $8.50 each. Complete selected fields below. This is a partial practice layout, not an official fillable form.',w);let fields=[['RP 23–24 • Unit of issue','BX'],['RP 25–29 • Quantity','12'],['RP 74–80 • Unit price','8.50'],['Block 1 • Total price','102'],['Block 17 • Nomenclature','Office supplies']];let inputs=fields.map(([label])=>{el('label',label,w);return el('input','',w)});let msg=el('p','',w);btn(w,'Grade document',()=>{let n=0;fields.forEach(([l,a],i)=>{let v=inputs[i].value.trim();let ok=/^\d/.test(a)?v!==''&&Number(v)===Number(a):v.toLowerCase()===a.toLowerCase();inputs[i].style.borderColor=ok?'green':'red';if(ok)n++});msg.textContent=n+'/'+fields.length+' correct. Expected: '+fields.map(x=>x[1]).join(' • ')});if(taskReturn)btn(w,'Return to mission debrief',()=>{let f=taskReturn;taskReturn=null;f()})}
 const missions74=[['Reporting for duty','LSC Morgan','Supply office',3,'Your sponsor introduces the supply team. A material transfer is waiting for review. Before touching the records, you must understand who owns the documentation and what the material is.','Review the training document and calculate its total price.','Which entry belongs in block 1 of DD 1348-1A?',['Total price','Unit of issue','Item nomenclature','Ship to'],'P-485 Vol I §5008, pp. 5-7–5-8',forms74],['The storeroom discrepancy','LS2 Rivera','Storeroom',7,'The offload document lists a retain quantity greater than the actual count. Your mentor asks you to stop and investigate before staging any material.','Determine whether an offload should proceed.','What should happen when total stock is less than the retain quantity?',['No offload; document actual quantity for adjustment','Offload everything','Ignore the difference','Increase the recorded count'],'P-485 Vol I §5109.4, p. 5-54',null],['Aviation material control','LS1 Taylor','Material Control',2,'You are assigned to a fictional aviation training desk. A material record is awaiting review. Your mentor explains that OOMA supports material control and communicates with OIMA.','Inspect the fictional register and review its status.','Which OOMA subsystem maintains the Material Control Register?',['Material Control','Flight','Personnel','Technical Publications'],'NAMP §13.1.4.2(d), p. 13-7',ooma74],['Reporting and reconciliation','LSC Morgan','Training office',6,'Your supervisor asks you to compare a fictional export against the reporting workspace. This is a training-only data transfer, not a real readiness report.','Transfer the sample records and check for discrepancies.','Who is responsible for AMCR status in AMSRR?',['Maintenance Control','Flight crew','Any supply trainee','The training simulator'],'NAMP §5.1.3.4, p. 5-4',amsrr74]];
-function story74(){taskReturn=null;let i=journal.filter(x=>x.label.startsWith('Mission:')).length;let m=missions74[i%missions74.length],p=open('Career RPG • '+profile.station);let b=el('div','',p);b.className='mission74';let im=el('img','',b);im.src=`tile-${m[3]}.jpg`;el('small',`WATCH ${i+1} • 0730 • ${m[2]}`,b);el('h2',m[0],b);el('p',`${m[1]}: ${profile.name}, welcome to your ${profile.station.toLowerCase()} training assignment.`,b);el('p',m[4],b);el('h3','Mission objectives',b);el('p',m[5],b);el('small',m[8],b);function decision(){let q=open('Supervisor evaluation');el('p',m[6],q);let bs=shuffle(m[7].slice()).map(a=>btn(q,a,()=>{bs.forEach(x=>x.disabled=true);let ok=a===m[7][0];el('p',ok?'Correct. Your supervisor approves your training decision. +100 XP':'Review: '+m[7][0],q);el('p',m[8],q);if(ok)reward(100,'Mission: '+m[0]);btn(q,ok?'Next watch':'Retry assignment',story74)}))}if(m[9])btn(b,'Open practical assignment',()=>{taskReturn=decision;m[9]()});else btn(b,'Continue to decision',decision);btn(p,'Career journal',()=>{let j=open('Career journal');journal.forEach(x=>el('p',x.label+' • '+x.date.slice(0,10),j));btn(j,'Return to career',story74)})}
+function story74(){taskReturn=null;let i=journal.filter(x=>x.label.startsWith('Mission:')).length;let m=missions74[i%missions74.length],p=open('Career RPG • '+profile.station);storyCrest(p);storyLegalCard(p,['statements','Keep what you saw separate from what you were told when briefing your relief.']);let b=el('div','',p);b.className='mission74';let im=el('img','',b);im.src=`tile-${m[3]}.jpg`;el('small',`WATCH ${i+1} • 0730 • ${m[2]}`,b);el('h2',m[0],b);el('p',`${m[1]}: ${profile.name}, welcome to your ${profile.station.toLowerCase()} training assignment.`,b);el('p',m[4],b);el('h3','Mission objectives',b);el('p',m[5],b);el('small',m[8],b);function decision(){let q=open('Supervisor evaluation');storyCrest(q);el('p',m[6],q);let bs=shuffle(m[7].slice()).map(a=>btn(q,a,()=>{bs.forEach(x=>x.disabled=true);let ok=a===m[7][0];el('p',ok?'Correct. Your supervisor approves your training decision. +100 XP':'Review: '+m[7][0],q);el('p',m[8],q);if(ok)reward(100,'Mission: '+m[0]);btn(q,ok?'Next watch':'Retry assignment',story74)}))}if(m[9])btn(b,'Open practical assignment',()=>{taskReturn=decision;m[9]()});else btn(b,'Continue to decision',decision);btn(p,'Career journal',()=>{let j=open('Career journal');storyCrest(j);journal.forEach(x=>el('p',x.label+' • '+x.date.slice(0,10),j));btn(j,'Return to career',story74)})}
 let books={};let dbPromise;function localDB(){return dbPromise||(dbPromise=new Promise((resolve,reject)=>{let r=indexedDB.open('ls74-audio',1);r.onupgradeneeded=()=>r.result.createObjectStore('books');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)}))}async function getLocal(name){let db=await localDB();return new Promise((resolve,reject)=>{let r=db.transaction('books').objectStore('books').get(name);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}async function putLocal(pack){let db=await localDB();return new Promise((resolve,reject)=>{let t=db.transaction('books','readwrite');t.objectStore('books').put(pack,pack.name);t.oncomplete=resolve;t.onerror=()=>reject(t.error)})}
-let audioToken=0;function audio74(){let p=open('Audio Learning & Publication Reader');let pub=el('select','',p);PUBS.forEach((v,i)=>pub.add(new Option(v.name,i)));let chapter=el('select','',p),page=el('select','',p),rate=el('select','',p);[.7,.85,1,1.15,1.3].forEach(v=>rate.add(new Option(v+'×',v)));rate.value='1';let voice=el('select','',p);function voices(){voice.replaceChildren(new Option('Device default',''));(window.speechSynthesis?.getVoices()||[]).forEach(v=>voice.add(new Option(v.name+(v.localService?' (local)':''),v.name)))}voices();let status=el('p','',p),reading=el('div','',p);reading.style.whiteSpace='pre-wrap';let pages=[],chunks=[],chunk=0;function stop(){audioToken++;window.speechSynthesis?.cancel()}function show(){stop();reading.textContent=pages[+page.value]?.text||'No extractable text on this page.';localStorage.setItem('ls74-reading',JSON.stringify({p:pub.value,c:chapter.value,page:page.value}))}async function load(){stop();let i=+pub.value,c=+chapter.value,sec=PUBS[i].sections[c];status.textContent='Loading…';let pack=books[i];try{if(!pack){if([0,1,2,4,9,10,11,12,13].includes(i))pack=await fetch(`book-${i}.json`).then(r=>r.json());else pack=await getLocal(PUBS[i].name);if(pack)books[i]=pack}}catch{}if(+pub.value!==i||+chapter.value!==c||!p.isConnected)return;pages=pack?pack.pages.filter(x=>c<0||x.page>=sec.start&&x.page<=sec.end):c<0?PUBS[i].sections.flatMap(s=>s.pages||[]):sec.pages||[];if(!pages.length){pages=(c<0?PUBS[i].sections:[sec]).flatMap(s=>s.cards.map(a=>({page:a[3],text:'Study question: '+a[0]+'\nAnswer: '+a[1]+'\n'+a[2]})));status.textContent='Study-card narration only. Import the local text pack for full pages.'}else status.textContent='Extracted PDF text • diagrams and scanned pages may be missing.';page.replaceChildren(...pages.map((x,i)=>new Option('PDF page '+x.page,i)));show()}function fill(){chapter.replaceChildren(new Option('Entire publication','-1'));PUBS[+pub.value].sections.forEach((s,i)=>chapter.add(new Option(s.title,i)));load()}pub.onchange=fill;chapter.onchange=load;page.onchange=show;function play(){stop();if(!window.speechSynthesis)return;let token=audioToken;function nextPage(){if(token!==audioToken||panel.hidden||!reading.isConnected)return;let text=pages[+page.value]?.text||'';reading.textContent=text;localStorage.setItem('ls74-reading',JSON.stringify({p:pub.value,c:chapter.value,page:page.value}));chunks=text.match(/[^.!?\n]+[.!?\n]*/g)||[];chunk=0;function next(){if(token!==audioToken||panel.hidden||!reading.isConnected)return;if(chunk>=chunks.length){if(+page.value+1<pages.length){page.value=+page.value+1;nextPage()}return}let u=new SpeechSynthesisUtterance(chunks[chunk++]);u.rate=+rate.value;let v=speechSynthesis.getVoices().find(v=>v.name===voice.value);if(v)u.voice=v;u.onend=next;u.onerror=()=>{status.textContent='Speech interrupted. Try a device voice.'};speechSynthesis.speak(u)}next()}nextPage()}btn(p,'Play continuously',play);btn(p,'Pause',()=>window.speechSynthesis?.pause());btn(p,'Resume',()=>window.speechSynthesis?.resume());btn(p,'Stop',stop);btn(p,'Next page',()=>{if(+page.value+1<pages.length){page.value=+page.value+1;show()}});btn(p,'Resume saved page',async()=>{let r=JSON.parse(localStorage.getItem('ls74-reading')||'null');if(!r)return;pub.value=r.p;chapter.replaceChildren(new Option('Entire publication','-1'));PUBS[+pub.value].sections.forEach((s,i)=>chapter.add(new Option(s.title,i)));chapter.value=r.c;await load();page.value=r.page;show()});el('label','Import local audio pack (keep off public GitHub)',p);let file=el('input','',p);file.type='file';file.accept='.json';file.onchange=async()=>{try{let a=JSON.parse(await file.files[0].text());if(!Array.isArray(a)||!a.every(v=>typeof v.name==='string'&&Array.isArray(v.pages)&&v.pages.every(x=>Number.isInteger(x.page)&&typeof x.text==='string')))throw Error('Invalid audio pack');for(let v of a)await putLocal(v);books={};await load()}catch(e){status.textContent=e.message}};fill()}
+let audioToken=0;function audio74(){let p=open('Audio Learning & Publication Reader');let pub=el('select','',p);PUBS.forEach((v,i)=>pub.add(new Option(v.name,i)));let chapter=el('select','',p),page=el('select','',p),rate=el('select','',p);[.7,.85,1,1.15,1.3].forEach(v=>rate.add(new Option(v+'×',v)));rate.value='1';let voice=el('select','',p);function voices(){voice.replaceChildren(new Option('Device default',''));(window.speechSynthesis?.getVoices()||[]).forEach(v=>voice.add(new Option(v.name+(v.localService?' (local)':''),v.name)))}voices();let status=el('p','',p),reading=el('div','',p);reading.style.whiteSpace='pre-wrap';let pages=[],chunks=[],chunk=0;function stop(){audioToken++;window.speechSynthesis?.cancel()}function show(){stop();reading.textContent=pages[+page.value]?.text||'No extractable text on this page.';localStorage.setItem('ls74-reading',JSON.stringify({p:pub.value,c:chapter.value,page:page.value}))}async function load(){stop();let i=+pub.value,c=+chapter.value,sec=PUBS[i].sections[c];status.textContent='Loading…';let pack=books[i];try{if(!pack){if([0,1,2,4,9,10,11].includes(i))pack=await fetch(`book-${i}.json`).then(r=>r.json());else pack=await getLocal(PUBS[i].name);if(pack)books[i]=pack}}catch{}if(+pub.value!==i||+chapter.value!==c||!p.isConnected)return;pages=pack?pack.pages.filter(x=>c<0||x.page>=sec.start&&x.page<=sec.end):c<0?PUBS[i].sections.flatMap(s=>s.pages||[]):sec.pages||[];if(!pages.length){pages=(c<0?PUBS[i].sections:[sec]).flatMap(s=>s.cards.map(a=>({page:a[3],text:'Study question: '+a[0]+'\nAnswer: '+a[1]+'\n'+a[2]})));status.textContent='Study-card narration only. Import the local text pack for full pages.'}else status.textContent='Extracted PDF text • diagrams and scanned pages may be missing.';page.replaceChildren(...pages.map((x,i)=>new Option('PDF page '+x.page,i)));show()}function fill(){chapter.replaceChildren(new Option('Entire publication','-1'));PUBS[+pub.value].sections.forEach((s,i)=>chapter.add(new Option(s.title,i)));load()}pub.onchange=fill;chapter.onchange=load;page.onchange=show;function play(){stop();if(!window.speechSynthesis)return;let token=audioToken;function nextPage(){if(token!==audioToken||panel.hidden||!reading.isConnected)return;let text=pages[+page.value]?.text||'';reading.textContent=text;localStorage.setItem('ls74-reading',JSON.stringify({p:pub.value,c:chapter.value,page:page.value}));chunks=text.match(/[^.!?\n]+[.!?\n]*/g)||[];chunk=0;function next(){if(token!==audioToken||panel.hidden||!reading.isConnected)return;if(chunk>=chunks.length){if(+page.value+1<pages.length){page.value=+page.value+1;nextPage()}return}let u=new SpeechSynthesisUtterance(chunks[chunk++]);u.rate=+rate.value;let v=speechSynthesis.getVoices().find(v=>v.name===voice.value);if(v)u.voice=v;u.onend=next;u.onerror=()=>{status.textContent='Speech interrupted. Try a device voice.'};speechSynthesis.speak(u)}next()}nextPage()}btn(p,'Play continuously',play);btn(p,'Pause',()=>window.speechSynthesis?.pause());btn(p,'Resume',()=>window.speechSynthesis?.resume());btn(p,'Stop',stop);btn(p,'Next page',()=>{if(+page.value+1<pages.length){page.value=+page.value+1;show()}});btn(p,'Resume saved page',async()=>{let r=JSON.parse(localStorage.getItem('ls74-reading')||'null');if(!r)return;pub.value=r.p;chapter.replaceChildren(new Option('Entire publication','-1'));PUBS[+pub.value].sections.forEach((s,i)=>chapter.add(new Option(s.title,i)));chapter.value=r.c;await load();page.value=r.page;show()});el('label','Import local audio pack (keep off public GitHub)',p);let file=el('input','',p);file.type='file';file.accept='.json';file.onchange=async()=>{try{let a=JSON.parse(await file.files[0].text());if(!Array.isArray(a)||!a.every(v=>typeof v.name==='string'&&Array.isArray(v.pages)&&v.pages.every(x=>Number.isInteger(x.page)&&typeof x.text==='string')))throw Error('Invalid audio pack');for(let v of a)await putLocal(v);books={};await load()}catch(e){status.textContent=e.message}};fill()}
 // Retain the original tiles and routes; replace only expanded modes.
 let tiles=[...grid.children];tiles[0].onclick=story74;tiles[3].onclick=story74;tiles[8].onclick=audio74;for(let [name,sub,fn,art] of [['Forms training','Practice document fields',forms74,'tile-4.jpg'],['OOMA training','Material Control workstation',ooma74,'ooma-logo.jpg'],['AMSRR training','Import & reconcile',amsrr74,'tile-6.jpg']]){let b=btn(grid,'',()=>{taskReturn=null;fn()});el('strong',name,b);el('small',sub,b);b.style.setProperty('--tile',`url(${art})`)}let oldOpen=open;open=function(t){audioToken++;window.speechSynthesis?.cancel();return oldOpen(t)};let oldClose=close;close=function(){audioToken++;window.speechSynthesis?.cancel();taskReturn=null;oldClose()};nav.children[0].onclick=close;
 
@@ -59,10 +59,10 @@ ooma74=()=>workstation8('OOMA');amsrr74=()=>workstation8('AMSRR');forms74=()=>wo
 
 let activeExamGrade='E5';
 function advancementMenu(){let p=open('Advancement exam center');btn(p,'LS2 • E-5',()=>{activeExamGrade='E5';exam8()});btn(p,'LS1 • E-6',()=>{activeExamGrade='E6';exam6()});}
-function exam6(){let p=open('LS1 • E-6 advancement');el('p','Study by reference. Starter bank; bibliography coverage and generated cards are not independently verified.',p);let refs=[...bib8,['DON SAP Guide',/DON SAP/,['Full reference']],['NAVSUPWSSINST 4441.15L',/4441\.15L/,['Full reference']]];let b=select8(p,['All available LS references',...refs.map(x=>x[0])]);let c=el('select','',p);function fill(){c.replaceChildren(new Option('All available sections','-1'));let r=refs[+b.value-1];if(r){let i=PUBS.findIndex(x=>r[1].test(x.name));if(i>=0)PUBS[i].sections.forEach((v,j)=>c.add(new Option(v.title,j)))}}b.onchange=fill;fill();let msg=el('p','',p);function pool6(){let r=refs[+b.value-1];return all.filter(x=>(r?r[1].test(PUBS[x.p].name):refs.some(y=>y[1].test(PUBS[x.p].name)))&&(+c.value<0||x.c===+c.value))}function launch(n,t){let cards=shuffle(pool6().slice()).slice(0,n);if(!cards.length)return msg.textContent='No cards available for this selection.';runExam(cards,t/cards.length)}btn(p,'Mixed practice • up to 175 questions • 3 hours',()=>launch(175,10800));btn(p,'Selected reference practice • up to 25 questions',()=>launch(25,2250));btn(p,'Previous E-6 exam review',()=>{let r=JSON.parse(localStorage.getItem('ls10-exam-E6')||'null'),q=open('E-6 exam review');if(!r)return el('p','No completed E-6 exam yet.',q);el('h3',r.score+' / '+r.total,q);r.answers.forEach(a=>{el('p',(a.ok?'Correct: ':'Incorrect: ')+a.v.a[0],q);el('small',a.v.a[1]+' • '+a.v.pub+' • source page '+a.v.a[3],q)})});for(let [name,path] of [['DON SAP Guide • original DOCX','DON-SAP-Guide-April-2018-edition.docx'],['AVCAL • original PDF','4441.15L.pdf']]){let a=el('a',name,p);a.href=path;a.download=path;el('p','',p)}btn(p,'Read / listen to publications',audio74);}
+function exam6(){let p=open('LS1 • E-6 advancement');el('p','Study by reference. Starter bank; bibliography coverage and generated cards are not independently verified.',p);let refs=[...bib8,['DON SAP Guide',/DON SAP/,['Full reference']],['NAVSUPWSSINST 4441.15L',/4441\.15L/,['Full reference']]];let b=select8(p,['All available LS references',...refs.map(x=>x[0])]);let c=el('select','',p);function fill(){c.replaceChildren(new Option('All available sections','-1'));let r=refs[+b.value-1];if(r){let i=PUBS.findIndex(x=>r[1].test(x.name));if(i>=0)PUBS[i].sections.forEach((v,j)=>c.add(new Option(v.title,j)))}}b.onchange=fill;fill();let msg=el('p','',p);function pool6(){let r=refs[+b.value-1];return all.filter(x=>(r?r[1].test(PUBS[x.p].name):refs.some(y=>y[1].test(PUBS[x.p].name)))&&(+c.value<0||x.c===+c.value))}function launch(n,t){let cards=shuffle(pool6().slice()).slice(0,n);if(!cards.length)return msg.textContent='No cards available for this selection.';runExam(cards,t/cards.length)}btn(p,'Mixed practice • up to 175 questions • 3 hours',()=>launch(175,10800));btn(p,'Selected reference practice • up to 25 questions',()=>launch(25,2250));btn(p,'Previous E-6 exam review',()=>{let r=JSON.parse(localStorage.getItem('ls10-exam-E6')||'null'),q=open('E-6 exam review');if(!r)return el('p','No completed E-6 exam yet.',q);el('h3',r.score+' / '+r.total,q);r.answers.forEach(a=>{el('p',(a.ok?'Correct: ':'Incorrect: ')+a.v.a[0],q);el('small',a.v.a[1]+' • '+a.v.pub+' • source page '+a.v.a[3],q)})});for(let [name,path] of [['LS / LSS course · original PDF','15004C.pdf']]){let a=el('a',name,p);a.href=path;a.download=path;el('p','',p)}btn(p,'Read / listen to publications',audio74);}
 
 // V11 career and reference expansion
-const e6refs=[['SOM',/4440\.2E/, 'Chapter 2,3,8,10,11,12,13; Appendix D'],['NAMP',/4790\.2E/,'Chapter 3,5,6,16'],['Surface supply',/4400\.1C/,'Chapter 5,7,8; Appendix D,H'],['DON SAP',/DON SAP/,'Full reference'],['LS NAVEDTRA',/15004E/,'Full reference'],['P-485 II',/P-485 Vol II/,'Appendix 1,2,4,7,8,9,10,11,18,30; Glossary'],['P-485 I (BIB Rev 8; available Rev 9)',/P-485 Vol I.*Rev 9/,'Chapter 1,2,3,4,5,6,7,8,9'],['P-488',/P-488/,'Chapter 1,2,5; Appendix A'],['GPC',/4200\.99D/,'Full reference'],['AVCAL',/4441\.15L/,'Full reference'],['Safety',/5100\.19F/,'Chapter B3']];
+const e6refs=[['SOM',/4440\.2E/, 'Chapter 2,3,8,11; Appendix D'],['NAMP',/4790\.2E/,'Chapter 3,5,6,16'],['Surface supply',/4400\.1C/,'Chapter 5,7,8; Appendix D,H'],['DON SAP',/DON SAP/,'Full reference'],['LS NAVEDTRA',/15004E/,'Full reference'],['P-485 II',/P-485 Vol II/,'Appendix 1,2,4,7,8,9,10,11,18,30; Glossary'],['P-485 I (BIB Rev 8; available Rev 9)',/P-485 Vol I.*Rev 9/,'Chapter 1,2,3,4,5,6,7,8,9'],['P-488',/P-488/,'Chapter 1,2,5; Appendix A'],['GPC',/4200\.99D/,'Full reference'],['AVCAL',/4441\.15L/,'Full reference'],['Safety',/5100\.19F/,'Chapter B3']];
 const topics11={'Financial Management':['Appropriations','Financial Resource Management','OPTAR Records, Logs & Files'],'Inventory Management':['Inventory Procedures','Material Expenditures','Stock Record Management'],'Material Management':['Material Handling & Shipment','Material Receipt Procedures','Material Stowage'],'Material Procurement':['Configuration Management','Material Identification','Material Procurement Procedures','Requisition File Maintenance'],'Supply Organization, Admin & Reports':['Navy Supply System','Supply Administration','Supply Correspondence & Publications']};
 function allowed11(r,t){return r[2]==='Full reference'||r[2].split('; ').some(g=>{let [kind,nums]=g.split(' ');return kind==='Glossary'?/^Glossary/i.test(t):nums.split(',').some(n=>new RegExp('^'+kind+' '+n+'(?:\\s|$)','i').test(t))})}
 const oldE6=exam6;exam6=function(){let p=open('March 2027 • LS1 (E-6)');el('p','October 2026 bibliography. Practice only; topic matching is approximate, not official exam weighting.',p);let topic=select8(p,['All topics',...Object.entries(topics11).flatMap(([k,v])=>v.map(x=>k+' — '+x))]);let b=select8(p,['All bibliography references',...e6refs.map(r=>r[0])]),s=el('select','',p),msg=el('p','',p);function fill(){s.replaceChildren(new Option('All listed available sections','-1'));let r=e6refs[+b.value-1];if(r){let i=PUBS.findIndex(x=>r[1].test(x.name));if(i>=0)PUBS[i].sections.forEach((x,j)=>{if(allowed11(r,x.title))s.add(new Option(x.title,j))});msg.textContent=r[2]+(s.options.length===1?' • No matching sections in current pack':'')}}b.onchange=fill;fill();function pool(){let r=e6refs[+b.value-1];return all.filter(x=>{let pub=PUBS[x.p];return (r?[r]:e6refs).some(y=>y[1].test(pub.name)&&allowed11(y,pub.sections[x.c].title))&&(+s.value<0||x.c===+s.value)})}function launch(n,t,focus){let a=pool();if(focus&&+topic.value){let words=topic.options[topic.selectedIndex].text.split(' — ').pop().toLowerCase().match(/[a-z]{4,}/g)||[];a=a.filter(x=>words.some(w=>x.a.slice(0,3).join(' ').toLowerCase().includes(w)))}a=shuffle(a.slice()).slice(0,n);if(!a.length)return msg.textContent='No matching cards available.';runExam(a,t/a.length)}btn(p,'Mixed bibliography practice • up to 175 • 3 hours',()=>{b.value='0';fill();launch(175,10800,false)});btn(p,'Practice selected topic / reference',()=>launch(25,2250,true));btn(p,'Review previous E-6 exam',oldE6);el('h3','Bibliography coverage',p);e6refs.forEach(r=>el('p',r[0]+' — '+r[2],p));};
@@ -70,11 +70,11 @@ function ranks11(){let p=open('Rank recognition • enlisted and officers');let 
 function portal11(){let p=open('Personnel access • local profile');el('img','',p).src='icon-192.png';el('p','Local training identity only. No password or online account is created. Your existing progress remains on this device.',p);let n=el('input','',p);n.value=profile.name;n.placeholder='Sailor name';btn(p,'Continue with local profile',()=>{profile.name=n.value.trim()||'Sailor';saveProfile();close()});btn(p,'Customize profile',creator)}
 const chapters11=[['Supply orientation & forms','LS1 Rivera',['DD 1348-1A','Receipt documentation','Inventory count sheet','Discrepancy report']],['Material identification','LS2 Morgan',['Identify material','Verify item records']],['Procurement','LSC Taylor',['Review purchase request','Document market research']],['Receiving & stowage','LS1 Rivera',['Inspect receipt','Verify storage record']],['Inventory','LSC Taylor',['Recount discrepancy','Review stock records']],['Financial management','LT Morgan',['Review funding authorization','Reconcile records']],['Surface supply','LCDR Davis',['Review COSAL','Review expenditure records']],['Aviation supply & forms','LT Rivera',['Material request','Receipt documentation','Cancellation documentation','CANN replacement record']],['Aviation material control','LSC Taylor',['OOMA register','AMSRR reconciliation']],['Leadership & audit','CDR Davis',['Review audit trail','Mentor junior sailor']]];
 function career11(){let p=open('Career campaign');let done=JSON.parse(localStorage.getItem('ls11-campaign')||'[]');chapters11.forEach((c,i)=>{let count=c[2].filter((_,j)=>done.includes(i+':'+j)).length;btn(p,`${i+1}. ${c[0]} • ${count}/${c[2].length}`,()=>chapter11(i))});btn(p,'Original continuous watches',story74)}
-function chapter11(i){let c=chapters11[i],p=open('Chapter '+(i+1)+' • '+c[0]);c[2].forEach((m,j)=>btn(p,m,()=>mission11(i,j)))}
+function chapter11(i){let c=chapters11[i],p=open('Chapter '+(i+1)+' • '+c[0]);storyCrest(p,i);c[2].forEach((m,j)=>btn(p,m,()=>mission11(i,j)));storyLegalCard(p,storyLegalNotes[i]?.[0],true)}
 function mission11(i,j){let c=chapters11[i],m=c[2][j],p=open(m);el('h3',c[1]+' • Training mentor',p);el('p',`${profile.name}, your assignment is ${m.toLowerCase()}. Use fictional training records, verify the source documentation and record your review before submitting.`,p);let fields=['Training document reference','Material description','Quantity','Review notes'];let inputs=fields.map(x=>{el('label',x,p);return el('input','',p)});let msg=el('p','',p);btn(p,'Submit training worksheet',()=>{if(inputs.some(x=>!x.value.trim())||!Number.isInteger(+inputs[2].value)||+inputs[2].value<1)return msg.textContent='Complete all fields and enter a positive whole quantity.';let done=JSON.parse(localStorage.getItem('ls11-campaign')||'[]'),k=i+':'+j;if(!done.includes(k)){done.push(k);localStorage.setItem('ls11-campaign',JSON.stringify(done));reward(100,'Campaign: '+m)}msg.textContent='Worksheet recorded. Completion checks only; not an official form or procedural certification.';btn(p,'Next assignment',()=>j+1<c[2].length?mission11(i,j+1):career11())});if(i===0)btn(p,'Open existing DD 1348-1A / forms trainer',forms74);if(i===7||i===8){btn(p,'Open OOMA',ooma74);btn(p,'Open AMSRR',amsrr74)}btn(p,'Consult publications',audio74)}
-function library11(){let p=open('Publication downloads');for(let path of ['4400.1C.pdf','4440.2E.pdf','4441.15L.pdf','DON-SAP-Guide-April-2018-edition.docx']){let a=el('a',path,p);a.href=path;a.download=path;el('p','',p)}el('p','Share only documents authorized for public release. Downloads are static files, not player uploads.',p);btn(p,'Original library / local PDF import',pdf8);btn(p,'Read and listen',audio74)}
+function library11(){let p=open('Publication downloads');for(let path of ['4400.1C.pdf','15004C.pdf','p488-rev1.pdf','4200.99D.pdf']){let a=el('a',path,p);a.href=path;a.download=path;el('p','',p)}el('p','Share only documents authorized for public release. Downloads are static files, not player uploads.',p);btn(p,'Original library / local PDF import',pdf8);btn(p,'Read and listen',audio74)}
 function tile11(name,sub,fn){let b=btn(grid,'',fn);el('strong',name,b);el('small',sub,b)}tile11('Personnel access','Local profile',portal11);tile11('Rank recognition','Enlisted and officer guide',ranks11);tiles[0].onclick=tiles[3].onclick=career11;tiles[9].onclick=nav.children[2].onclick=library11;title.lastChild.textContent=' LS Academy RPG V11';heroText.querySelector('small').textContent='FLEET CAREER SIMULATOR • V11';
-if(window.__lsTest)window.__lsRun=async()=>{const results=[];const check=(name,fn)=>{try{if(!fn())throw Error('Assertion failed');results.push({name,status:'PASS',detail:'Game control and state assertion'});}catch(e){results.push({name,status:'FAIL',detail:e.message});}};const click=t=>{let b=[...panel.querySelectorAll('button')].find(b=>b.textContent===t);if(!b)throw Error('Missing control: '+t);b.click()};const input=(label,v)=>{let l=[...panel.querySelectorAll('label')].find(x=>x.textContent===label);if(!l||!l.nextElementSibling)throw Error('Missing field: '+label);l.nextElementSibling.value=v};let id;check('OOMA create requisition',()=>{workstation8();click('New requirement');id=ws8.rows.at(-1).id;input('Quantity ordered',3);click('Save details / status');return ws8.rows.at(-1).qty===3});check('OOMA to AMSRR transfer',()=>{click('Transfer OOMA register to AMSRR');return ws8.rows.find(r=>r.id===id).inReport&&panel.textContent.includes(id)});check('Partial receipt',()=>{input('Transaction quantity',1);click('Receive quantity');let r=ws8.rows.find(r=>r.id===id);return r.received===1&&outstanding9(r)===2});check('CANN replacement',()=>{input('Other unit','999');click('CANN IN / track replacement');let r=ws8.rows.at(-1);return r.kind==='CANN IN'&&r.sourceDoc===id&&r.replacementDoc===r.id});check('Cancellation',()=>{workstation8('AMSRR',id);input('Transaction quantity',2);input('Receipt / cancellation reference or reason','Test');click('Cancel quantity');return outstanding9(ws8.rows.find(r=>r.id===id))===0});check('Character creation',()=>{creator();let n=panel.querySelector('input');n.value='Diagnostic sailor';n.dispatchEvent(new Event('input'));click('Save sailor');return JSON.parse(localStorage.getItem('ls-v7-profile')).name==='Diagnostic sailor'});check('Career worksheet progression',()=>{mission11(0,0);[...panel.querySelectorAll('input')].forEach((x,i)=>x.value=['TEST','Training filter','2','Reviewed'][i]);click('Submit training worksheet');return JSON.parse(localStorage.getItem('ls11-campaign')).includes('0:0')});for(const grade of ['E5','E6'])check(grade+' exam scoring and save',()=>{activeExamGrade=grade;let v=all[0];runExam([v],0);click(v.a[1]);let r=JSON.parse(localStorage.getItem(grade==='E6'?'ls10-exam-E6':'ls10-exam'));return r.score===1&&r.total===1});check('Publication download controls',()=>{library11();return [...panel.querySelectorAll('a[download]')].length===4});return results;};
+if(window.__lsTest)window.__lsRun=async()=>{const results=[];const check=(name,fn)=>{try{if(!fn())throw Error('Assertion failed');results.push({name,status:'PASS',detail:'Game control and state assertion'});}catch(e){results.push({name,status:'FAIL',detail:e.message});}};const click=t=>{let b=[...panel.querySelectorAll('button')].find(b=>(b.getAttribute('aria-label')||b.textContent)===t);if(!b)throw Error('Missing control: '+t);b.click()};const input=(label,v)=>{let l=[...panel.querySelectorAll('label')].find(x=>x.textContent===label);if(!l||!l.nextElementSibling)throw Error('Missing field: '+label);l.nextElementSibling.value=v};let id;check('OOMA create requisition',()=>{workstation8();click('New requirement');id=ws8.rows.at(-1).id;input('Quantity ordered',3);click('Save details / status');return ws8.rows.at(-1).qty===3});check('OOMA to AMSRR transfer',()=>{click('Transfer OOMA register to AMSRR');return ws8.rows.find(r=>r.id===id).inReport&&panel.textContent.includes(id)});check('Partial receipt',()=>{input('Transaction quantity',1);click('Receive quantity');let r=ws8.rows.find(r=>r.id===id);return r.received===1&&outstanding9(r)===2});check('CANN replacement',()=>{input('Other unit','999');click('CANN IN / track replacement');let r=ws8.rows.at(-1);return r.kind==='CANN IN'&&r.sourceDoc===id&&r.replacementDoc===r.id});check('Cancellation',()=>{workstation8('AMSRR',id);input('Transaction quantity',2);input('Receipt / cancellation reference or reason','Test');click('Cancel quantity');return outstanding9(ws8.rows.find(r=>r.id===id))===0});check('Character creation',()=>{creator();click('Service Details');let n=panel.querySelector('input');n.value='Diagnostic sailor';n.dispatchEvent(new Event('input'));click('Confirm');click('Save sailor');return JSON.parse(localStorage.getItem('ls-v7-profile')).name==='Diagnostic sailor'});check('Career worksheet progression',()=>{mission11(0,0);[...panel.querySelectorAll('input')].forEach((x,i)=>x.value=['TEST','Training filter','2','Reviewed'][i]);click('Submit training worksheet');return JSON.parse(localStorage.getItem('ls11-campaign')).includes('0:0')});for(const grade of ['E5','E6'])check(grade+' exam scoring and save',()=>{activeExamGrade=grade;let v=all[0];runExam([v],0);click(v.a[1]);let r=JSON.parse(localStorage.getItem(grade==='E6'?'ls10-exam-E6':'ls10-exam'));return r.score===1&&r.total===1});check('Publication download controls',()=>{library11();return [...panel.querySelectorAll('a[download]')].length===11});return results;};
 
 // V12 career and study upgrade
 const legacyWorksheet = mission11;
@@ -108,8 +108,7 @@ function rankMark12(index) {
   let gold = [6, 7, 8, 9, 12].includes(index);
   if (index === 1 || index === 2) contents = stripes(index + 1);
   if (index >= 3 && index <= 5) {
-    contents = bird + Array.from({length:index-2}, (_, i) =>
-      '<path fill="#ef6960" d="M23 0 50 12 77 0v7L50 19 23 7Z" transform="translate(0 ' + (39+i*12) + ')"/>').join('');
+    return '<svg aria-hidden="true" viewBox="0 0 100 110">' + renderPettyOfficerDevice(index+1) + '</svg>';
   }
   if (index >= 6 && index <= 8) contents = chief + (index === 7 ? star(50,8) : index === 8 ? star(30,12) + star(70,12) : '');
   if (index === 9 || index === 10) contents = bar(43);
@@ -183,6 +182,8 @@ function mission12(i, j) {
   const scenario = scenario12(i, j);
   if (!scenario) {
     legacyWorksheet(i, j);
+    storyCrest(panel,i);
+    storyLegalCard(panel,storyLegalNotes[i]?.[j]);
     const brief = watchBriefs12[i]?.[j];
     if (brief) {
       const briefing = document.createElement('blockquote');
@@ -194,6 +195,8 @@ function mission12(i, j) {
   }
   const [brief, formName, documentNumber, material, quantity, action, debrief] = scenario;
   const p = open(chapters11[i][2][j]);
+  storyCrest(p,i);
+  storyLegalCard(p,storyLegalNotes[i]?.[j]);
   const log = el('blockquote', brief, p);
   log.className = 'watch-brief';
   el('small', chapters11[i][1] + ' · Watch briefing', log);
@@ -253,10 +256,10 @@ function mission12(i, j) {
 }
 
 const publicDownloads12 = [
-  ['4440.2E.pdf', 'Aviation Supply Operations Manual'],
+  ['15004C.pdf', 'LS and LSS Nonresident Training Course'],
   ['4400.1C.pdf', 'Surface Force Supply Procedures'],
-  ['4441.15L.pdf', 'Aviation Consolidated Allowance List'],
-  ['DON-SAP-Guide-April-2018-edition.docx', 'DON Simplified Acquisition Procedures Guide']
+  ['p488-rev1.pdf', 'COSAL Use and Maintenance Manual'],
+  ['4200.99D.pdf', 'Government Purchase Card Policy']
 ];
 
 function library12() {
@@ -275,7 +278,7 @@ function library12() {
   btn(p, 'Read and listen', audio74);
 }
 
-const examKey12 = grade => grade === 'E6' ? 'ls10-exam-E6' : 'ls10-exam';
+const examKey12 = grade => grade === 'E5' ? 'ls10-exam' : 'ls10-exam-' + grade;
 
 function review12(grade) {
   const p = open(grade.replace('E', 'E-') + ' · Review missed questions');
@@ -325,77 +328,449 @@ avatar = function () {
   return oldAvatar12().replace(/\b(id="|url\(#)(bg|skin|hair|cloth)\b/g, '$1' + prefix + '$2')
     .replace('</svg>', '<path d="M27 216 48 197M165 216l-21-19M81 183l15 12 15-12" fill="none" stroke="#adbdc2" opacity=".26"/><g fill="#ffe6ce" opacity=".16"><ellipse cx="65" cy="102" rx="9" ry="4"/><ellipse cx="128" cy="102" rx="9" ry="4"/></g></svg>');
 };
+const sailorUniforms = [
+  {id:'nwu',name:'NWU Type III',use:'Working',base:'Working uniform',crop:[576,338,145,122]},
+  {id:'officer-khaki',name:'Service Khaki',use:'Officer / CPO reference',base:'Service uniform',crop:[736,338,145,122],reference:true},
+  {id:'officer-white',name:'Service White',use:'Officer reference',base:'Dress uniform',crop:[891,338,145,122],reference:true},
+  {id:'officer-blue',name:'Service Dress Blue',use:'Officer reference',base:'Dress uniform',crop:[1050,338,145,122],reference:true},
+  {id:'dress-blue',name:'Service Dress Blue',use:'Enlisted',base:'Dress uniform',crop:[576,518,145,116]},
+  {id:'dress-white',name:'Service Dress White',use:'Enlisted',base:'Dress uniform',crop:[736,518,145,116]},
+  {id:'service-khaki',name:'Khaki Service Shirt',use:'Training reference',base:'Service uniform',crop:[891,518,145,116],reference:true},
+  {id:'working-white',name:'Working White',use:'Historical reference',base:'Service uniform',crop:[1050,518,145,116],reference:true},
+  {id:'crackerjack',name:'White Sailor Jumper',use:'Enlisted dress',base:'Dress uniform',crop:[576,687,145,115]},
+  {id:'jumper-blue',name:'Blue Sailor Jumper',use:'Enlisted dress',base:'Dress uniform',crop:[736,687,145,115]},
+  {id:'service',name:'Navy Service Uniform',use:'Enlisted',base:'Service uniform',crop:[891,687,145,115]},
+  {id:'ptu',name:'Physical Training',use:'PTU',base:'Working uniform',crop:[1050,687,145,115]}
+];
+
+function initialSailorUniform(profile) {
+  return sailorUniforms.find(uniform => uniform.id === profile.uniformVariant && !uniform.reference) ||
+    sailorUniforms.find(uniform => uniform.id === ({
+      'Working uniform':'nwu', 'Service uniform':'service', 'Dress uniform':'dress-blue'
+    }[profile.uniform] || 'nwu'));
+}
+
 creator = function () {
   const p = open('Create your sailor');
-  p.classList.add('sailor-creator');
+  p.classList.add('sailor-creator','uniform-creator');
   const original = profile;
-  const draft = {...original, face: original.face || 'Balanced', eye: original.eye || 'Brown'};
-  const preview = el('div', '', p);
-  preview.id = 'avatarPreview';
-
-  function paint() {
-    profile = draft;
-    try {
-      preview.innerHTML = avatar();
-    } finally {
-      profile = original;
-    }
+  const draft = {
+    ...original,
+    gender: original.gender === 'Female' ? 'Female' : 'Male',
+    uniformVariant: initialSailorUniform(original).id,
+    portraitStyle: original.portraitStyle || 'Template',
+    portraitLight: original.portraitLight || 'Golden hour',
+    eyeShape: original.eyeShape || 'Almond',
+    lips: original.lips || 'Balanced',
+    complexion: original.complexion || 'None'
+  };
+  const steps = ['Appearance','Service Details','Uniform','Background','Confirm'];
+  const grades = ['Seaman Recruit (SR)','Seaman Apprentice (SA)','Seaman (SN)','Petty Officer Third Class (LS3)',
+    'Petty Officer Second Class (LS2)','Petty Officer First Class (LS1)','Chief Petty Officer (LSC)',
+    'Senior Chief Petty Officer (LSCS)','Master Chief Petty Officer (LSCM)'];
+  const hairs = {
+    Male:['Buzz cut','Crew cut','High and tight','Short fade','Short side part','Short curls','Shaved'],
+    Female:['Low bun','Ponytail','Single braid','Cornrows','Locs','Pixie cut','Short bob','Natural curls','Twisted updo']
+  };
+  p.replaceChildren();
+  const header = el('header','',p);
+  header.className = 'template-banner';
+  header.setAttribute('aria-label','LS Academy RPG V12.1 · Logistics Specialist Training');
+  const navigation = el('nav','',p);
+  navigation.className = 'template-nav';
+  navigation.setAttribute('aria-label','Academy navigation');
+  for (const [label,action] of [
+    ['Home',close],['Career',() => career11()],['Training',() => {close(); training('study');}],
+    ['Publications',() => library121()],['Advancement',() => study121()],
+    ['OOMA',() => workstation8('OOMA')],['AMSRR',() => workstation8('AMSRR')],['Settings',settings]
+  ]) btn(navigation,label,action);
+  const frame = el('div','',p);
+  frame.className = 'template-frame';
+  const stage = el('div','',frame);
+  stage.className = 'template-stage';
+  const heading = el('div','',stage);
+  heading.className = 'template-heading';
+  el('h2','Create your sailor',heading);
+  el('p','Build a realistic Sailor and start your Logistics Specialist career.',heading);
+  const tabs = el('div','',stage);
+  tabs.className = 'creator-steps';
+  tabs.setAttribute('aria-label','Creator steps');
+  const layout = el('div','',stage);
+  layout.className = 'creator-layout';
+  const left = el('div','',frame);
+  left.className = 'template-hero';
+  const coverMarks = el('div','',left);
+  coverMarks.className = 'template-cover-marks';
+  coverMarks.setAttribute('aria-hidden','true');
+  for (const sailor of ['male','female']) {
+    const patch = el('span','',coverMarks);
+    patch.className = 'template-cover-' + sailor;
+    const emblem = el('img','',patch);
+    emblem.src = 'nwu-ace.svg';
+    emblem.alt = '';
   }
-
-  const nameLabel = el('label', 'Sailor name', p);
-  const name = el('input', '', nameLabel);
+  const preview = el('aside','',left);
+  preview.className = 'creator-preview';
+  el('h3','Character Preview',preview);
+  const portrait = el('div','',preview);
+  portrait.id = 'avatarPreview';
+  const caption = el('div','',preview);
+  caption.className = 'template-identity';
+  const identity = el('strong','',caption);
+  const identityRate = el('small','LS · Logistics Specialist',caption);
+  const appearanceName = el('small','',caption);
+  const content = el('section','',layout);
+  content.className = 'creator-pane';
+  const details = el('aside','',layout);
+  details.className = 'creator-service';
+  el('h3','Select Rank (Starting)',details);
+  const serviceFields = el('div','',details);
+  serviceFields.className = 'template-service-fields';
+  const name = el('input','',el('label','Sailor name',serviceFields));
   name.value = draft.name;
   name.maxLength = 30;
-
-  function setting(labelText, key, values, update) {
-    const select = el('select', '', el('label', labelText, p));
-    setOptions(select, key, values);
+  name.oninput = () => { draft.name = name.value; paint(); };
+  const rankControl = el('div','',details);
+  rankControl.className = 'creator-rank';
+  const rankRow = el('div','',rankControl);
+  const previousRank = btn(rankRow,'‹',() => changeRank(-1));
+  previousRank.setAttribute('aria-label','Previous rank');
+  const rankSummary = el('div','',rankRow);
+  rankSummary.className = 'creator-rank-summary';
+  const rankDevice = el('div','',rankSummary);
+  rankDevice.className = 'creator-rank-device';
+  const rankLabel = el('span','',rankSummary);
+  rankLabel.setAttribute('aria-live','polite');
+  const nextRank = btn(rankRow,'›',() => changeRank(1));
+  nextRank.setAttribute('aria-label','Next rank');
+  el('h3','Rate / Designator',details);
+  const rate = el('div','',details);
+  rate.className = 'creator-rate';
+  const icon = el('img','',rate);
+  icon.src = 'ls-rating-mark.svg';
+  icon.alt = 'LS crossed-key rating mark';
+  el('span','LS · Logistics Specialist',rate);
+  const command = el('input','',el('label','UIC / Command (optional)',serviceFields));
+  command.maxLength = 35;
+  command.value = draft.command || '';
+  command.oninput = () => { draft.command = command.value; };
+  const uniformHeading = el('h3','Uniform Selection',details);
+  const uniformGallery = el('div','',details);
+  const coverDetails = el('details','',details);
+  coverDetails.className = 'cover-guide';
+  el('summary','Cover and insignia placement',coverDetails);
+  const coverImage = el('div','',coverDetails);
+  const coverCopy = el('p','',coverDetails);
+  const coverSource = el('a','Navy uniform regulations',coverDetails);
+  coverSource.target = '_blank';
+  coverSource.rel = 'noopener noreferrer';
+  const uniformRegs = 'https://www.mynavyhr.navy.mil/References/US-Navy-Uniforms/Uniform-Regulations/';
+  function updateCoverGuide(uniform, grade) {
+    const cover = navyCoverFor(uniform.id,grade);
+    const art = renderNavyCover(uniform.id,grade);
+    coverImage.innerHTML = art ? '<svg viewBox="38 0 120 68" role="img" aria-label="Cover placement illustration">'+art+'</svg>' : '';
+    const descriptions = {
+      ace:['NWU Type III. The ACE emblem sits above the visor. E-4 and up wear their rank on the center chest tab.','Uniform-Components/3603_1/'],
+      'enlisted-garrison':[grade >= 4 ? 'Place the eagle and chevrons on the wearer’s left, centered 2 inches from the front crease and 1½ inches above the bottom. The service shirt has devices on both collars.' : 'E-1 through E-3 wear the black garrison cap without a device.','Chapter-4/4331/'],
+      'chief-garrison':['Place the miniature fouled anchor on the wearer’s left, 2 inches from the front crease and 1½ inches above the bottom.','Chapter-4/4321/'],
+      'chief-khaki-combination':['Center the Chief’s fouled anchor on the cap band. Silver stars identify Senior or Master Chief.','Chapter-4/4321/'],
+      'chief-white-combination':['Center the Chief’s fouled anchor on the cap band. Silver stars identify Senior or Master Chief.','Chapter-4/4321/'],
+      'officer-garrison':['Officer reference. The miniature officer device goes on the wearer’s left and the grade device on the right. Both are centered 2 inches from the front crease and 1½ inches above the bottom. The illustration uses lieutenant bars.','Chapter-4/4311/'],
+      'officer-combination':['Officer reference. Center the eagle, shield and crossed-anchor device on the front band.','Chapter-4/4311/'],
+      'white-hat':['The white enlisted dress hat is plain. The LS rating badge belongs on the wearer’s left sleeve.','Chapter-4/4221/']
+    };
+    const [text,path] = descriptions[cover] || ['This preview has no cover device.','Uniform-Components/3501_8/'];
+    coverCopy.textContent = text;
+    coverSource.href = uniformRegs + path;
+  }
+  const footer = el('div','',stage);
+  footer.className = 'creator-actions';
+  const random = btn(footer,'Randomize appearance',randomize);
+  const back = btn(footer,'Back',() => go(active - 1));
+  const next = btn(footer,'Next',() => go(active + 1));
+  const save = btn(footer,'Save sailor',commit);
+  const error = el('p','',stage);
+  error.className = 'creator-status';
+  error.setAttribute('role','status');
+  let active = 0;
+  function changeRank(delta) {
+    draft.base = Math.min(9, Math.max(1,(Number(draft.base) || 1) + delta));
+    paint();
+  }
+  function paint() {
+    const uniform = sailorUniforms.find(item => item.id === draft.uniformVariant) || initialSailorUniform(draft);
+    let effectiveGrade;
+    profile = draft;
+    try {
+      effectiveGrade = ['SR','SA','SN','LS3','LS2','LS1','LSC','LSCS','LSCM'].indexOf(rank()) + 1;
+      portrait.innerHTML = avatar();
+      identity.textContent = rank() + ' ' + (draft.name.trim() || 'Sailor');
+    } finally { profile = original; }
+    const startingGrade = Math.min(9,Math.max(1,Number(draft.base) || 1));
+    rankDevice.innerHTML = rankMark12(startingGrade - 1);
+    rankLabel.textContent = 'E-' + startingGrade + ' · ' + grades[startingGrade-1];
+    previousRank.disabled = startingGrade === 1;
+    nextRank.disabled = startingGrade === 9;
+    updateCoverGuide(uniform,effectiveGrade);
+    appearanceName.textContent = (uniform.id === 'service' && effectiveGrade >= 7 ? 'Service Khaki (Chief)' : uniform.name) + (uniform.reference ? ' · Reference preview' : '');
+    identityRate.hidden = false;
+    save.disabled = Boolean(uniform.reference);
+    error.textContent = uniform.reference ? 'Choose a playable uniform before saving this sailor.' : '';
+    const summary = content.querySelector('.creator-confirm');
+    if (summary) summary.textContent = [identity.textContent,appearanceName.textContent,draft.station,draft.command].filter(Boolean).join(' · ');
+  }
+  function field(parent,label,key,values,changed) {
+    const select = el('select','',el('label',label,parent));
+    select.replaceChildren(...values.map(value => new Option(value)));
+    if (!values.includes(draft[key])) draft[key] = values[0];
+    select.value = draft[key];
     select.onchange = () => {
       draft[key] = select.value;
-      if (update) update();
-      paint();
+      if (changed) changed();
+      else paint();
     };
     return select;
   }
-
-  function setOptions(select, key, values) {
-    select.replaceChildren(...values.map(value => new Option(value)));
-    if (values.includes(String(draft[key]))) select.value = String(draft[key]);
-    else draft[key] = select.value;
+  function skinControls() {
+    const fields = el('div','',content);
+    fields.className = 'creator-fields';
+    const gender = field(fields,'Gender','gender',['Male','Female'],() => {
+      draft.hair = hairs[draft.gender][0];
+      if (draft.gender === 'Female') draft.beard = 'Clean-shaven';
+      go(active);
+    });
+    optionTiles(gender, value => ({label:value}));
+    if (draft.portraitStyle === 'Cinematic') {
+      btn(fields,'Match template',() => {
+        draft.portraitStyle = 'Template';
+        go(active);
+      }).className = 'match-template';
+    }
+    if (draft.portraitStyle !== 'Illustrated') {
+      const tones = {Fair:'Light',Light:'Light',Medium:'Medium',Tan:'Medium',Deep:'Deep',Dark:'Deep'};
+      const current = draft.portraitPreset || draft.skin;
+      const preset = el('select','',el('label','Face preset',fields));
+      const cinematicPresets = ['Light','Medium','Deep'];
+      for (const value of ['Template',...cinematicPresets]) preset.add(new Option(value,value));
+      preset.value = draft.portraitStyle === 'Template' ? 'Template' : tones[current] || 'Medium';
+      preset.onchange = () => {
+        const style = preset.value === 'Template' ? 'Template' : 'Cinematic';
+        if (style === 'Cinematic') draft.portraitPreset = preset.value;
+        if (draft.portraitStyle !== style) {
+          draft.portraitStyle = style;
+          go(active);
+        } else {
+          updateHair();
+          paint();
+        }
+      };
+      const updateFaceTiles = optionTiles(preset,(value,index) => ({
+        label:value,
+        sprite:index === 0 ? 'template' : 'cinematic',
+        position:index === 0
+          ? (draft.gender === 'Female' ? '2.98% 31.14%' : '22.86% 20.96%')
+          : ((index - 1) * 50) + '% ' + (draft.gender === 'Female' ? 100 : 0) + '%'
+      }));
+      optionTiles(field(fields,'Skin tone','cinematicTone',['Natural','Fair','Light','Warm','Tan','Deep']),
+        value => ({label:value,color:skinColors[value]}));
+      const styleLabels = draft.gender === 'Female' ? ['Short bob','Low bun','Natural curls'] : ['Side part','Cropped','Short curls'];
+      const hairPreset = el('select','',el('label','Hair style (preset)',fields));
+      styleLabels.forEach((label,index) => hairPreset.add(new Option(label,cinematicPresets[index])));
+      hairPreset.value = preset.value;
+      hairPreset.onchange = () => {
+        preset.value = hairPreset.value;
+        preset.dispatchEvent(new Event('change'));
+      };
+      const updateHair = () => {
+        hairPreset.value = preset.value;
+        updateHairTiles();
+        updateFaceTiles();
+      };
+      const updateHairTiles = optionTiles(hairPreset,(_,index) => ({
+        label:styleLabels[index],sprite:'cinematic',position:(index * 50) + '% ' + (draft.gender === 'Female' ? 100 : 0) + '%'
+      }));
+      if (draft.gender === 'Male') {
+        optionTiles(field(fields,'Facial hair','cinematicBeard',['None','Mustache','Goatee','Beard']), (value,index) => ({
+          label:value,sprite:'grooming',position:(index * (100/3)) + '% 0'
+        }));
+      }
+      accentControls(fields);
+      if (draft.portraitStyle === 'Template') {
+        el('p','Template uses the original likeness. Select another face preset to edit individual appearance details.',fields).className = 'template-portrait-note';
+      }
+      field(fields,'Lighting','portraitLight',['Golden hour','Cool dusk','Studio neutral']);
+      if (draft.portraitStyle === 'Template') {
+        for (const label of fields.querySelectorAll('label')) {
+          const caption = label.firstChild.textContent;
+          if (['Gender','Face preset','Hair style (preset)'].includes(caption)) continue;
+          const input = label.querySelector('select,input');
+          if (input) input.disabled = true;
+          if (label.classList.contains('template-option-label')) {
+            for (const tile of label.nextElementSibling.querySelectorAll('button')) tile.disabled = true;
+          }
+        }
+      }
+      field(fields,'Portrait style','portraitStyle',['Template','Cinematic','Illustrated'],() => go(active));
+      return;
+    }
+    field(fields,'Face shape','face',['Balanced','Angular','Soft','Long','Round']);
+    field(fields,'Eye shape','eyeShape',['Almond','Hooded','Round']);
+    field(fields,'Brow shape','brow',['Natural','Straight','Arched']);
+    field(fields,'Nose shape','nose',['Balanced','Narrow','Broad']);
+    optionTiles(field(fields,'Skin tone','skin',['Fair','Light','Medium','Tan','Deep','Dark']),
+      value => ({label:value,color:skinColors[value]}));
+    field(fields,'Complexion details','complexion',['None','Freckles','Beauty mark']);
+    field(fields,'Lip shape','lips',['Balanced','Subtle','Full']);
+    field(fields,'Hair style','hair',hairs[draft.gender]);
+    accentControls(fields);
+    if (draft.gender === 'Male') field(fields,'Facial hair','beard',
+      ['Clean-shaven','Regulation mustache','Beard — simulated medical waiver','Beard — simulated religious accommodation']);
+    field(fields,'Portrait style','portraitStyle',['Template','Cinematic','Illustrated'],() => go(active));
   }
-
-  const hairStyles = {
-    Male: ['Buzz cut','Crew cut','High and tight','Short fade','Short side part','Short curls','Shaved'],
-    Female: ['Low bun','Ponytail','Single braid','Cornrows','Locs','Pixie cut','Short bob','Natural curls','Twisted updo']
-  };
-  const facialStyles = ['Clean-shaven','Regulation mustache','Beard — simulated medical waiver','Beard — simulated religious accommodation'];
-  setting('Character type', 'gender', ['Male','Female'], () => {
-    setOptions(hair, 'hair', hairStyles[draft.gender]);
-    if (draft.gender === 'Female') draft.beard = 'Clean-shaven';
-    beard.value = draft.beard;
-    beard.parentElement.hidden = draft.gender === 'Female';
-  });
-  setting('Face shape', 'face', ['Balanced','Angular','Soft']);
-  setting('Eye color', 'eye', ['Brown','Blue','Green','Hazel']);
-  setting('Skin tone', 'skin', ['Light','Medium','Tan','Dark']);
-  const hair = setting('Hair style', 'hair', hairStyles[draft.gender]);
-  setting('Natural hair color', 'color', ['Black','Brown','Blonde','Auburn','Gray']);
-  const beard = setting('Facial hair', 'beard', facialStyles);
-  beard.parentElement.hidden = draft.gender === 'Female';
-  setting('Uniform', 'uniform', ['Working uniform','Service uniform','Dress uniform']);
-  setting('Starting paygrade', 'base', Array.from({length:9}, (_,i) => String(i+1)));
-  el('p', 'Illustrated grooming presets. Beard options model simulated authorization.', p);
-  btn(p, 'Save sailor', () => {
-    Object.assign(original, draft, {name:name.value.trim() || 'Sailor'});
+  const skinColors = {Natural:'#d6b59d',Fair:'#eed0b8',Light:'#c49e85',Medium:'#b48258',Warm:'#bd8c54',Tan:'#956947',Deep:'#604535',Dark:'#34231d'};
+  function accentControls(fields) {
+    const hairColors = {Black:'#171719',Brown:'#3e281c',Auburn:'#754a31',Blonde:'#cba37e',Gray:'#888b8e'};
+    const eyeColors = {Brown:'#593c26',Hazel:'#86613b',Green:'#486d3d',Blue:'#236891',Gray:'#7c8790'};
+    optionTiles(field(fields,'Hair color','color',Object.keys(hairColors)), value => ({label:value,color:hairColors[value]}));
+    optionTiles(field(fields,'Eye color','eye',Object.keys(eyeColors)), value => ({label:value,color:eyeColors[value]}));
+    const accessories = el('div','',fields);
+    accessories.className = 'template-accessories';
+    el('span','Accessories',accessories);
+    const glassesLabel = el('label','Glasses',accessories);
+    const glasses = el('input','',glassesLabel);
+    glasses.type = 'checkbox';
+    glasses.checked = Boolean(draft.glasses);
+    glasses.onchange = () => { draft.glasses = glasses.checked; paint(); };
+  }
+  function optionTiles(select,model) {
+    const label = select.parentElement;
+    label.classList.add('template-option-label');
+    select.classList.add('template-select');
+    const group = el('div','',label.parentElement);
+    group.className = 'template-options';
+    group.setAttribute('role','group');
+    group.setAttribute('aria-label',label.firstChild.textContent);
+    const buttons = [...select.options].map((option,index) => {
+      const item = model(option.value,index);
+      const tile = btn(group,item.color || item.sprite ? '' : item.label,() => {
+        select.value = option.value;
+        select.dispatchEvent(new Event('change'));
+      });
+      tile.setAttribute('aria-label',item.label);
+      if (item.color) {
+        tile.classList.add('option-swatch');
+        tile.style.setProperty('--swatch',item.color);
+      }
+      if (item.sprite) {
+        tile.classList.add(item.sprite === 'grooming' ? 'option-grooming' : 'option-face');
+        if (item.sprite === 'template') tile.classList.add('option-template-face');
+        tile.style.backgroundPosition = item.position;
+      }
+      return tile;
+    });
+    const update = () => buttons.forEach((tile,index) => tile.setAttribute('aria-pressed',String(index === select.selectedIndex)));
+    select.addEventListener('change',update);
+    update();
+    return update;
+  }
+  function selectUniforms() {
+    uniformGallery.replaceChildren();
+    const grid = el('div','',uniformGallery);
+    grid.className = 'uniform-grid';
+    const more = el('details','',uniformGallery);
+    more.className = 'template-more-uniforms';
+    el('summary','More uniforms',more);
+    const extras = el('div','',more);
+    extras.className = 'uniform-grid';
+    const featured = ['nwu','officer-khaki','officer-white','officer-blue','dress-white','jumper-blue','crackerjack','ptu'];
+    const options = [...featured.map(id => sailorUniforms.find(uniform => uniform.id === id)),
+      ...sailorUniforms.filter(uniform => !featured.includes(uniform.id))];
+    more.open = active === 2 || !featured.includes(draft.uniformVariant);
+    for (const uniform of options) {
+      const card = btn(featured.includes(uniform.id) ? grid : extras,'',() => {
+        draft.uniformVariant = uniform.id;
+        draft.uniform = uniform.base;
+        for (const tile of uniformGallery.querySelectorAll('button')) tile.setAttribute('aria-pressed',String(tile === card));
+        paint();
+      });
+      card.setAttribute('aria-pressed',String(uniform.id === draft.uniformVariant));
+      const thumb = el('span','',card);
+      thumb.className = 'uniform-thumb';
+      thumb.setAttribute('aria-hidden','true');
+      const [x,y,w,h] = uniform.crop;
+      thumb.style.setProperty('--uniform-size',`${167200/w}% ${94100/h}%`);
+      thumb.style.setProperty('--uniform-pos',`${x*100/(1672-w)}% ${y*100/(941-h)}%`);
+      el('strong',uniform.name,card);
+      el('small',uniform.use,card);
+    }
+  }
+  function go(step) {
+    active = Math.min(steps.length-1,Math.max(0,step));
+    if (content.contains(serviceFields)) details.prepend(serviceFields);
+    content.replaceChildren();
+    el('h3',active === 2 ? 'Select Uniform' : steps[active],content);
+    if (active === 0) skinControls();
+    if (active === 1) {
+      content.append(serviceFields);
+      el('p','Career XP determines later promotions.',content);
+    }
+    if (active === 2) el('p','Choose a uniform from the gallery to see it on your sailor.',content);
+    serviceFields.hidden = active !== 1;
+    uniformHeading.textContent = 'Uniform Selection (Based on Rank)';
+    selectUniforms();
+    if (active === 3) field(content,'Duty station','station',stations);
+    if (active === 4) el('p','',content).className = 'creator-confirm';
+    [...tabs.children].forEach((tab,i) => tab.setAttribute('aria-current',i === active ? 'step' : 'false'));
+    random.hidden = active !== 0 && active !== 2;
+    random.textContent = active === 2 ? 'Randomize uniform' : 'Randomize appearance';
+    back.hidden = active === 0;
+    next.hidden = active === steps.length-1;
+    save.hidden = active !== steps.length-1;
+    paint();
+  }
+  function randomize() {
+    if (active === 0 && draft.portraitStyle === 'Template') {
+      draft.portraitStyle = 'Cinematic';
+      go(active);
+    }
+    if (active === 2) {
+      const choices = sailorUniforms.filter(uniform => !uniform.reference && uniform.id !== draft.uniformVariant);
+      const uniform = choices[Math.floor(Math.random() * choices.length)];
+      draft.uniformVariant = uniform.id;
+      draft.uniform = uniform.base;
+      go(active);
+      return;
+    }
+    for (const input of content.querySelectorAll('select')) {
+      const label = input.closest('label').firstChild.textContent;
+      if (['Portrait style','Character type','Facial hair'].includes(label)) continue;
+      const offset = label === 'Face preset' && input.options[0].value === 'Template' ? 1 : 0;
+      input.selectedIndex = offset + Math.floor(Math.random()*(input.options.length-offset));
+      input.dispatchEvent(new Event('change'));
+    }
+    paint();
+  }
+  function commit() {
+    if (save.disabled) return;
+    Object.assign(original,draft,{name:name.value.trim() || 'Sailor', command:command.value.trim()});
     saveProfile();
     close();
+  }
+  steps.forEach((step,i) => {
+    const button = btn(tabs,'',() => go(i));
+    button.setAttribute('aria-label',step);
+    const number = el('span',i+1,button);
+    number.setAttribute('aria-hidden','true');
+    el('b',step,button);
   });
-  paint();
+  go(0);
 };
+
 
 const legacyOpen12 = open;
 open = function (title) {
-  panel.classList.remove('sailor-creator');
+  panel.classList.remove('sailor-creator','uniform-creator');
+  delete panel.dataset.storyChapter;
   return legacyOpen12(title);
 };
 
@@ -411,11 +786,18 @@ tiles[6].onclick = advancementMenu;
   if (label === 'Rank recognition') tile.onclick = ranks12;
   if (/advancement/i.test(label || '')) tile.onclick = advancementMenu;
 });
-title.lastChild.textContent = ' LS Academy RPG V12';
-heroText.querySelector('small').textContent = 'FLEET CAREER SIMULATOR · V12';
+title.lastChild.textContent = ' LS Academy RPG V12.1';
+heroText.querySelector('small').textContent = 'FLEET CAREER SIMULATOR · V12.1';
 const heroEmblem12 = heroText.querySelector('img');
-heroEmblem12.src = 'crossed-keys.svg';
-heroEmblem12.alt = 'Crossed logistics keys';
+hero.classList.add('academy-masthead');
+heroText.classList.add('academy-wordmark');
+heroEmblem12.src = academyCrestPath();
+heroEmblem12.alt = '';
+const mastheadCopy = el('div','',heroText);
+mastheadCopy.className = 'academy-wordmark-copy';
+mastheadCopy.append(heroText.querySelector('h2'),heroText.querySelector('small'));
+mastheadCopy.querySelector('small').textContent = 'Logistics Specialist Training';
+el('span','V12.1',mastheadCopy).className = 'academy-wordmark-version';
 refresh();
 
 if (legacyDiagnostics) {
@@ -472,4 +854,752 @@ if (legacyDiagnostics) {
   };
 }
 
+  const catalog121 = [
+    {id:'p485-i9', title:'NAVSUP P-485 Volume I · Revision 9', pdf:'p485-i-rev9.pdf', index:0},
+    {id:'p485-ii9', title:'NAVSUP P-485 Volume II · Revision 9', pdf:'p485-ii-rev9.pdf', index:1},
+    {id:'p485-i6', title:'NAVSUP P-485 Volume I · Revision 6 (historical)', index:5},
+    {id:'p488-r1', title:'NAVSUP P-488 · Revision 1 (2025)', pdf:'p488-rev1.pdf'},
+    {id:'p488-2014', title:'NAVSUP P-488 · 2014 (historical)', index:8},
+    {id:'gpc', title:'NAVSUPINST 4200.99D · Purchase Card Policy', pdf:'4200.99D.pdf', index:4},
+    {id:'safety', title:'OPNAVINST 5100.19F · Safety Afloat', pdf:'5100.19F.pdf', index:9},
+    {id:'ls-c', title:'NAVEDTRA 15004C · LS / LSS', pdf:'15004C.pdf'},
+    {id:'ls-e', title:'NAVEDTRA 15004E · LS', index:2},
+    {id:'surface', title:'Surface Force Supply Procedures · 4400.1C', pdf:'4400.1C.pdf', index:11},
+    {id:'namp', title:'COMNAVAIRFORINST 4790.2E · NAMP', index:3,
+      official:'https://www.navair.navy.mil/sites/g/files/jejdrs536/files/document/%5Bfilename%5D/NAMP%204790.2E%2028October2024%20%28AMA%202024-04%20attached%29.pdf'},
+    {id:'som', title:'COMNAVAIRFORINST 4440.2E · Aviation Supply Operations', pdf:'4440.2E.pdf', index:10},
+    {id:'avcal', title:'NAVSUPWSSINST 4441.15L · AVCAL', index:13},
+    {id:'sap', title:'DON SAP Guide · April 2018', index:12,
+      official:'https://www.secnav.navy.mil/rda/DASN-P/Pages/Contracting-Resources.aspx'},
+    {id:'eaws', title:'EAWS Common Core Study Guide', index:6},
+    {id:'fmf', title:'FMF Study Guide', index:7},
+    {id:'mcm2023',group:'ucmj',title:'Manual for Courts-Martial · 2023 Edition',pdf:'mcm-2023.pdf',
+      note:'2023 edition with preface · 364 pages · Historical edition',
+      official:'https://jsc.defense.gov/Portals/99/2023%20MCM%20%28w_%20preface%29%20%282023_09_15%29.pdf?ver=DYv_dgnVlSTjgwUwpO2piQ%3D%3D'},
+    {id:'ucmj2025',group:'ucmj',title:'Amendments to the UCMJ Since 1950 · 2025 Edition',pdf:'ucmj-amendments-2025.pdf',
+      note:'Legislative history · Updated June 25, 2025 · 457 pages',
+      official:'https://jsc.defense.gov/Portals/99/UCMJ%20Amendments%202025.pdf'},
+    {id:'ucmj2019',group:'ucmj',title:'Uniform Code of Military Justice · December 20, 2019',pdf:'ucmj-2019.pdf',
+      note:'Historical text effective December 20, 2019 · 54 pages',
+      official:'https://jsc.defense.gov/Portals/99/Documents/UCMJ%20-%2020December2019.pdf'}
+  ];
+  for (const entry of catalog121) entry.filename = entry.pdf || entry.id + '.pdf';
+
+  function source121(entry, page) {
+    const p = open(entry.title);
+    btn(p, 'Back to publication library', library121);
+    if (entry.note) el('p',entry.note,p);
+    if (entry.official) {
+      const link = el('a', 'Open publisher source', p);
+      link.href = entry.official;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+    }
+    const status = el('p', 'Looking for the original PDF…', p);
+    async function render(source) {
+      try {
+        const reader = await import('./publication-reader.mjs');
+        if (!status.isConnected || p.hidden) return;
+        // Keep the reader inside the game panel so navigation releases its worker.
+        await reader.readPublication({el, btn, panel:p}, entry, source, page);
+        if (status.textContent === 'Looking for the original PDF…') status.textContent = 'Original PDF reader';
+      } catch (error) {
+        status.textContent = 'Reader unavailable. ' + error.message;
+      }
+    }
+    if (entry.pdf) {
+      const location = new URL('./' + entry.pdf, document.baseURI);
+      let splitResponse;
+      const loadSplit = () => splitResponse ||= loadDeploymentPdf(location.href).catch(error => {
+        splitResponse = undefined;
+        throw error;
+      });
+      btn(p, 'Save PDF for offline reading', async () => {
+        status.textContent = 'Saving original PDF on this device…';
+        try {
+          const cache = await caches.open('ls-publications-v121');
+          const response = entry.pdf === deploymentPdfName ? (await loadSplit()).clone() : await fetch(location);
+          if (!response.ok || !response.headers.get('content-type')?.includes('pdf')) throw Error('PDF download failed.');
+          await cache.put('./' + entry.pdf, response);
+          status.textContent = 'Original PDF saved for offline reading.';
+        } catch (error) {
+          status.textContent = 'Could not save PDF. ' + error.message;
+        }
+      });
+      if (entry.pdf === deploymentPdfName) {
+        loadSplit().then(async response => {
+          if (status.isConnected && !p.hidden) render(await response.clone().blob());
+        }).catch(error => { status.textContent = error.message; });
+      } else {
+        render('./' + entry.pdf);
+      }
+      return;
+    }
+    status.textContent = 'Open an authorized copy from this device.';
+    const input = el('input', '', el('label', 'Import a PDF for this publication', p));
+    input.type = 'file';
+    input.accept = 'application/pdf,.pdf';
+    input.onchange = async () => {
+      const file = input.files[0];
+      if (!file) return;
+      try {
+        if (!(await file.slice(0, 8).text()).startsWith('%PDF-')) throw Error('Choose a valid PDF.');
+        await putLocal({name:'ls121-pdf:' + entry.id, file});
+        if (input.isConnected && !p.hidden) source121(entry, page);
+      } catch (error) {
+        status.textContent = error.message;
+      }
+    };
+    getLocal('ls121-pdf:' + entry.id).then(copy => {
+      if (copy?.file && input.isConnected && !p.hidden) {
+        input.parentElement.remove();
+        btn(p, 'Manage or replace local copy', () => {
+          const label = el('label', 'Replace PDF', p);
+          label.append(input);
+          input.value = '';
+        });
+        return render(copy.file);
+      }
+    }).catch(error => status.textContent = error.message);
+  }
+
+  function library121() {
+    const p = open('Academy publication library');
+    const search = el('input', '', el('label', 'Search publications', p));
+    search.type = 'search';
+    btn(p, 'Study cards and chapter reader', audio74);
+    btn(p, 'Legacy local PDF imports', pdf8);
+    const groups = [
+      {key:'ucmj',label:'UCMJ References'},
+      {key:undefined,label:'Academy publications'}
+    ].map(({key,label}) => {
+      const section = el('section','',p);
+      section.className = 'library-group';
+      section.setAttribute('aria-label',label);
+      el('h3',label,section);
+      if (key === 'ucmj') {
+        const sources = el('p','',section);
+        for (const [name,url] of [
+          ['Current U.S. Code','https://uscode.house.gov/us/usc/t10/subtitleA-partII-chapter47.html'],
+          ['Current MCM publications and updates','https://jsc.defense.gov/Military-Law/Current-Publications-and-Updates/Manual-for-Courts-Martial-MCM/']
+        ]) {
+          const link = el('a',name,sources);
+          link.href = url;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.style.marginInlineEnd = '1rem';
+        }
+      }
+      const list = el('ul','',section);
+      list.className = 'pub-downloads';
+      return {key,label,section,list};
+    });
+    function draw() {
+      const term = search.value.trim().toLowerCase();
+      for (const {key,label,section,list} of groups) {
+        list.replaceChildren();
+        for (const entry of catalog121) {
+          if (entry.group !== key || ![entry.title,entry.note,key && label].some(value => value?.toLowerCase().includes(term))) continue;
+          const row = el('li','',list);
+          btn(row,entry.title,() => source121(entry));
+          el('small',entry.note || (entry.pdf ? 'Original PDF · offline save available' : entry.official ? 'Publisher source or authorized local copy' : 'Authorized local PDF import'),row);
+          if (entry.pdf) {
+            const download = el('a','Download PDF',row);
+            download.href = './' + entry.pdf;
+            download.download = entry.filename;
+            if (entry.pdf === deploymentPdfName) {
+              download.onclick = async event => {
+                event.preventDefault();
+                if (download.dataset.loading) return;
+                download.dataset.loading = 'true';
+                download.textContent = 'Preparing PDF…';
+                try {
+                  const response = await loadDeploymentPdf(download.href);
+                  const url = URL.createObjectURL(await response.blob());
+                  const link = document.createElement('a');
+                  link.href = url;
+                  link.download = entry.filename;
+                  link.click();
+                  setTimeout(() => URL.revokeObjectURL(url),30000);
+                  download.textContent = 'Download PDF';
+                } catch {
+                  download.textContent = 'Try PDF download again';
+                } finally {
+                  delete download.dataset.loading;
+                }
+              };
+            }
+          }
+        }
+        section.hidden = !list.childElementCount;
+      }
+    }
+    search.oninput = draw;
+    draw();
+  }
+
+  function academyCrestPath() {
+    return 'ls-academy-crest.svg';
+  }
+
+  function storyCrest(parent,chapter) {
+    const title = parent.querySelector('h2');
+    if (!title) return;
+    const heading = document.createElement('header');
+    heading.className = 'academy-story-heading';
+    title.before(heading);
+    const mark = el('img','',heading);
+    mark.src = academyCrestPath();
+    mark.alt = '';
+    heading.append(title);
+    if (Number.isInteger(chapter)) parent.dataset.storyChapter = String(chapter);
+  }
+
+  function showCareerMilestone(message) {
+    const heading = panel.querySelector('.academy-story-heading');
+    if (!heading || panel.hidden) return;
+    panel.querySelector('.academy-milestone')?.remove();
+    const milestone = el('div','',panel);
+    milestone.className = 'academy-milestone';
+    milestone.setAttribute('role','status');
+    const mark = el('img','',milestone);
+    mark.src = academyCrestPath();
+    mark.alt = '';
+    el('strong',message,milestone);
+    heading.after(milestone);
+  }
+
+  function announceCareerMilestone(label) {
+    if (label.startsWith('Mission: ')) return showCareerMilestone('Watch complete');
+    if (!label.startsWith('Campaign: ')) return;
+    const chapter = Number(panel.dataset.storyChapter);
+    const missions = chapters11[chapter]?.[2];
+    if (missions) {
+      const completed = new Set(JSON.parse(localStorage.getItem(campaignKey) || '[]'));
+      if (missions.every((_,index) => completed.has(chapter+':'+index))) {
+        return showCareerMilestone('Chapter complete');
+      }
+    }
+    showCareerMilestone('Assignment complete');
+  }
+
+  const storyLegalTopics = {
+    orders:['Article 92 · Orders and regulations','ucmj2019',35],
+    statements:['Article 107 · False official statements','ucmj2019',38],
+    property:['Article 108 · Military property','ucmj2019',38],
+    inventory:['Article 121 · Larceny and wrongful appropriation','ucmj2019',44],
+    rights:['Article 31 · Compulsory self-incrimination','ucmj2019',12],
+    retaliation:['Article 132 · Retaliation','ucmj2019',48],
+    evidence:['2023 MCM · Military Rule of Evidence 304','mcm2023',144],
+    discipline:['2023 MCM · Part V, nonjudicial punishment procedure','mcm2023',346],
+    changes:['2025 amendment history · Explanatory notes','ucmj2025',18],
+    changes107:['2025 amendment history · Article 107 legislative text','ucmj2025',357],
+    changes92:['2025 amendment history · Article 92','ucmj2025',338],
+    changes108:['2025 amendment history · Article 108','ucmj2025',358],
+    changes121:['2025 amendment history · Article 121','ucmj2025',395],
+    changes31:['2025 amendment history · Article 31','ucmj2025',135]
+  };
+  const storyLegalNotes = [
+    [['statements','Before signing the issue document, identify which quantities you verified and which are still pending.'],['statements','A delivery count differs from the expected quantity. Which record should support your receipt entry?'],['inventory','A balance is short. What source records could explain the difference before anyone draws a conclusion?'],['property','Keep the observed condition separate from any assumption about who caused the damage.']],
+    [['orders','Identify the controlling instruction before approving a substitute item.'],['statements','Keep the item identification evidence with the record so the next watch can repeat your check.']],
+    [['orders','Check which authority applies to a proposed purchase before approving it.'],['statements','Record why a quote was selected using the actual vendor responses.']],
+    [['property','Record when and where the item was found damaged. What else would establish when custody changed?'],['statements','If two storage records disagree, preserve both and document how the discrepancy was resolved.']],
+    [['inventory','A shortage has several possible explanations. Compare the physical count and transaction history before attributing it.'],['statements','Use the audit trail to explain late transactions. Keep the original count and the correction distinct.']],
+    [['orders','Identify the funding authority and who can approve an exception before committing funds.'],['statements','When ledgers disagree, identify supporting entries rather than changing a total to force a reconciliation.']],
+    [['property','Identify the equipment record and authorization that explain why controlled material is being carried.'],['statements','Keep the evidence supporting each issue or expenditure visible in turnover.']],
+    [['orders','Confirm who authorized the material request before opening or forwarding it.'],['statements','Record what arrived and leave the outstanding balance visible.'],['statements','A cancellation changes the remaining obligation. Which historical entries still need to be preserved?'],['property','Link the replacement and source records so the transfer is traceable.']],
+    [['statements','Distinguish verified register entries from unconfirmed statuses when handing off the watch.'],['statements','Back each correction with its source document and retain the original record.']],
+    [['rights','If a routine document review raises a possible allegation, distinguish records review from questioning and flag the issue for qualified guidance.','evidence'],['retaliation','A junior sailor raises a discrepancy. How can you keep follow-up focused on the facts and protect their ability to report it?','discipline']],
+    [['statements','Label unresolved issues clearly and preserve their ownership during turnover.'],['property','Keep custody documentation with the packages so transfer times and responsibility can be reconstructed.']],
+    [['property','Keep the original custody and condition records when a damaged return is moved.'],['inventory','An unmatched return is an accountability gap. What records might link the return to its original issue?']],
+    [['orders','Check which local safety instruction governs the hazard and record who received your report.'],['property','Document the damage and handoff separately so the repair or disposal decision stays traceable.']],
+    [['statements','Document which purchase files lack receiving evidence and keep the original entries.'],['statements','Reconcile received quantities and invoices before treating a duplicate as intentional.']],
+    [['inventory','A verified count and a ledger total can differ for routine reasons. Trace both before assigning responsibility.'],['statements','Record the time sequence of late postings and preserve the count as it was recorded.']],
+    [['statements','Separate confirmed findings from open questions in the division briefing.'],['retaliation','Keep trainee performance feedback separate from any concern a sailor reported in good faith.','discipline']]
+  ];
+
+  function addStoryReferenceLink(parent, topic) {
+    const [label,id,page] = storyLegalTopics[topic];
+    const url = new URL('./',location.href);
+    url.searchParams.set('reference',id);
+    url.searchParams.set('page',String(page));
+    const link = el('a',label,parent);
+    link.href = url.href;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+  }
+
+  function storyLegalCard(parent, [topic,prompt,companion] = [], compact = false) {
+    const card = el('details','',parent);
+    card.className = 'story-ucmj';
+    el('summary','UCMJ References',card);
+    if (prompt) el('p',prompt,card);
+    const links = el('ul','',card);
+    const history = {orders:'changes92',statements:'changes107',property:'changes108',inventory:'changes121',rights:'changes31'};
+    const topics = topic ? [topic,companion || history[topic] || 'changes']
+      : ['orders','statements','evidence','discipline','changes'];
+    for (const id of topics) addStoryReferenceLink(el('li','',links),id);
+    if (!compact) el('small','Training references open separately so you can keep your assignment open.',card);
+    return card;
+  }
+
+  function openStoryReference() {
+    if (window.__lsTest) return;
+    const url = new URL(location.href);
+    const entry = catalog121.find(item => item.group === 'ucmj' && item.id === url.searchParams.get('reference'));
+    if (!entry) return;
+    const page = Number(url.searchParams.get('page'));
+    source121(entry,Number.isSafeInteger(page) && page > 0 ? page : undefined);
+  }
+
+
+  function study121() {
+    const p = open('Advancement study and practice');
+    for (const [grade, name, setup] of [
+      ['E4','LS3 · E-4', exam8], ['E5','LS2 · E-5', exam8], ['E6','LS1 · E-6', exam6]
+    ]) {
+      const row = el('section', '', p);
+      row.className = 'study-grade';
+      el('h3', name, row);
+      el('small', {E4:'Receipts, inventory, stock identification and issue',E5:'Requisitions, reconciliation and discrepancies',E6:'Management, accountability and oversight'}[grade], row);
+      btn(row, 'Source-based practice', () => {
+        activeExamGrade = grade;
+        runExam(questionSet121(grade), 90);
+      });
+      if (grade !== 'E4') btn(row, 'Bibliography practice', () => {
+        activeExamGrade = grade;
+        setup();
+      });
+      btn(row, 'Review missed questions', () => review12(grade));
+    }
+  }
+
+  function questionSet121(grade) {
+    const focus = {
+      E4:/receipt|inventory|stowage|issue|identif|stock number/i,
+      E5:/requisition|reconcil|discrepancy|material control|storage|shipment/i,
+      E6:/management|accountab|oversight|audit|financial|procedur/i
+    }[grade];
+    const candidates = all.filter(v => v.p === 0 || v.p === 1 || v.p === 11);
+    const selected = [];
+    const seen = new Set();
+    for (const v of shuffle(candidates.slice())) {
+      if (!focus.test(PUBS[v.p].sections[v.c].title + ' ' + v.a[0]) || !Number.isInteger(Number(v.a[3])) || seen.has(v.a[0])) continue;
+      seen.add(v.a[0]);
+      selected.push(v);
+      if (selected.length === 25) break;
+    }
+    return selected;
+  }
+
+  const legacyReview121 = review12;
+  review12 = function (grade) {
+    legacyReview121(grade);
+    const saved = JSON.parse(localStorage.getItem(examKey12(grade)) || 'null');
+    const missed = saved?.answers.filter(answer => !answer.ok && answer.v) || [];
+    [...panel.querySelectorAll('article')].forEach((article, index) => {
+      const v = missed[index].v;
+      const entry = catalog121.find(item => item.index === v.p);
+      const page = Number(v.a[3]);
+      if (entry?.pdf && Number.isInteger(page) && page > 0) {
+        btn(article, 'Open PDF page ' + page, () => source121(entry, page));
+      }
+    });
+  };
+
+  tiles[9].onclick = nav.children[2].onclick = library121;
+  library11 = library121;
+  tiles[6].onclick = study121;
+  [...grid.querySelectorAll('button')].forEach(tile => {
+    if (/advancement/i.test(tile.querySelector('strong')?.textContent || '')) tile.onclick = study121;
+  });
+
+  const newWatches121 = [
+    ['Supply department transfer', 'LS1 Rivera', [
+      ['Rivera assigns you to a new training warehouse. The outgoing watch has four unresolved issue requests.', 'Review transfer queue', 'TRN-121', 'Open issue requests', 4, 'Carry open requests to turnover', 'Transfer the active queue with its source identifiers.'],
+      ['The incoming shift finds three sealed packages at the receiving desk with no recorded handoff.', 'Record incoming custody', 'TRN-122', 'Sealed packages', 3, 'Record custody and verify receipts', 'Document custody and reconcile the associated paperwork.']]],
+    ['Repairable accountability', 'LS2 Morgan', [
+      ['Morgan has five returns. The condition tags identify two as awaiting inspection.', 'Segregate returns', 'TRN-123', 'Returns awaiting inspection', 2, 'Route flagged returns for inspection', 'Preserve the original identifiers on the two flagged returns.'],
+      ['One item lacks the document number linking it to the original issue.', 'Trace a repairable return', 'TRN-124', 'Unmatched repairable', 1, 'Hold for document verification', 'Verify the source paperwork before closing the return.']]],
+    ['Warehouse safety', 'LS1 Rivera', [
+      ['Three training cartons obstruct a marked access lane. No stock record has changed.', 'Clear a marked access lane', 'TRN-125', 'Obstructing cartons', 3, 'Report and move cartons to approved staging', 'Record the staging move and confirm the lane is clear.'],
+      ['Two boxes have visible damage and a supervisor has directed you to hold them.', 'Separate damaged stock', 'TRN-126', 'Damaged boxes', 2, 'Segregate and document damage', 'Keep the damaged material apart from issuable stock.']]],
+    ['Procurement oversight', 'LSC Taylor', [
+      ['Taylor finds two purchases without receiving evidence in the training review queue.', 'Review receipt evidence', 'TRN-127', 'Incomplete purchase files', 2, 'Request supporting receipt evidence', 'Leave both files open until the missing evidence is reviewed.'],
+      ['Two copies of an invoice appear for the same fictional order.', 'Flag a possible duplicate', 'TRN-128', 'Potential duplicate invoices', 2, 'Flag and reconcile both copies', 'Tie both invoices back to the same order before disposition.']]],
+    ['Stock record reconciliation', 'LCDR Davis', [
+      ['A recount confirms seven training items where the locator expected eight.', 'Review a count variance', 'TRN-129', 'Verified stock count', 7, 'Record recount and investigate', 'Check pending receipts and issues before any adjustment.'],
+      ['Three issues were recorded in the log after the inventory count was taken.', 'Verify late postings', 'TRN-130', 'Post-count issues', 3, 'Trace and reconcile source records', 'Use source identifiers and timestamps to explain the change.']]],
+    ['Division leadership turnover', 'CDR Davis', [
+      ['Davis wants a briefing on six active training requests before you transfer responsibility.', 'Brief the next watch', 'TRN-131', 'Open training requests', 6, 'Hand off open actions with owners', 'Record who is responsible for each outstanding action.'],
+      ['Two trainees will perform the next practice watch. Their training sign-offs still need review.', 'Review trainee sign-offs', 'TRN-132', 'Trainee sign-off files', 2, 'Review evidence and assign follow-up', 'Record a follow-up task for each incomplete sign-off.']]]
+  ];
+  const rankGuide121 = ranks12;
+  function ranks121() {
+    rankGuide121();
+    el('h3', 'Warrant officers', panel);
+    const list = el('div', '', panel);
+    list.className = 'rank-gallery';
+    for (const [grade, title] of [['W-1','Warrant Officer 1'],['W-2','Chief Warrant Officer 2'],['W-3','Chief Warrant Officer 3'],['W-4','Chief Warrant Officer 4'],['W-5','Chief Warrant Officer 5']]) {
+      const item = el('div', '', list);
+      el('strong', grade, item);
+      el('small', title, item);
+    }
+    const reference = el('a', 'Official Navy warrant officer insignia illustrations', panel);
+    reference.href = 'https://www.mynavyhr.navy.mil/References/US-Navy-Uniforms/Uniform-Regulations/Chapter-4/4103/';
+    reference.target = '_blank';
+    reference.rel = 'noopener noreferrer';
+  }
+  ranks11 = ranks121;
+  [...grid.querySelectorAll('button')].find(tile => tile.querySelector('strong')?.textContent === 'Rank recognition').onclick = ranks121;
+
+  const originalScenario121 = scenario12;
+  scenario12 = function (chapter, assignment) {
+    const watch = newWatches121[chapter - 10]?.[2][assignment];
+    return watch ? [watch[0], watch[1], ...watch.slice(2)] : originalScenario121(chapter, assignment);
+  };
+  for (const [name, mentor, watches] of newWatches121) {
+    chapters11.push([name, mentor, watches.map(watch => watch[1])]);
+  }
+
+  let cloudSession121;
+  let cloudRevision121;
+  let cloudBaseline121;
+  let cloudBusy121 = false;
+
+  function cloud121(p) {
+    const config = window.lsAcademyCloud || {};
+    let server;
+    try { server = new URL(config.url); } catch {}
+    if (server?.protocol !== 'https:' || !/^sb_publishable_[\w-]+$/.test(config.key || '')) {
+      el('p', 'Online accounts become available when the site administrator configures cloud saves.', p);
+      return;
+    }
+    const area = el('section', '', p);
+    area.className = 'watch-form';
+    el('h3', 'Online account', area);
+    const status = el('p', '', area);
+    status.setAttribute('role','status');
+    const credentials = el('form', '', area);
+    const email = el('input', '', el('label', 'Email', credentials));
+    email.type = 'email';
+    email.autocomplete = 'username';
+    email.required = true;
+    const password = el('input', '', el('label', 'Password', credentials));
+    password.type = 'password';
+    password.autocomplete = 'current-password';
+    password.required = true;
+    const signIn = el('button', 'Sign in', credentials);
+    const register = el('button', 'Create account', credentials);
+    const controls = el('div', '', area);
+    let remote;
+    function draw(message) {
+      credentials.hidden = Boolean(cloudSession121);
+      controls.hidden = !cloudSession121;
+      status.textContent = message || (cloudSession121 ? 'Signed in. Check your cloud save to begin.' : 'Sign in to sync game progress.');
+    }
+    async function api(route, options = {}, retry = true) {
+      const response = await fetch(new URL(route, server), {
+        method: options.method || 'GET',
+        headers:{
+          apikey:config.key,
+          ...(cloudSession121?.access_token ? {Authorization:'Bearer ' + cloudSession121.access_token} : {}),
+          ...(options.body ? {'Content-Type':'application/json'} : {})
+        },
+        body:options.body ? JSON.stringify(options.body) : undefined,
+        signal:AbortSignal.timeout(15000)
+      });
+      const body = await response.json().catch(() => null);
+      if (response.status === 401 && retry && route.startsWith('/rest/') && cloudSession121?.refresh_token) {
+        cloudSession121 = await api('/auth/v1/token?grant_type=refresh_token', {method:'POST',body:{refresh_token:cloudSession121.refresh_token}}, false);
+        return api(route, options, false);
+      }
+      if (!response.ok) throw Error(body?.message || body?.msg || 'Request failed (' + response.status + ').');
+      return body;
+    }
+    async function operate(action) {
+      if (cloudBusy121) return;
+      cloudBusy121 = true;
+      try { await action(); } catch (error) { draw(error.message); }
+      finally { cloudBusy121 = false; }
+    }
+    const action = (label, callback) => btn(controls, label, () => operate(callback));
+    async function checkRemote() {
+      remote = (await api('/rest/v1/academy_saves?select=revision,payload&limit=1'))[0];
+      draw(remote ? 'Cloud save revision ' + remote.revision + ' is available.' : 'This account has no cloud save.');
+    }
+    async function writeCloud(expected) {
+      const snapshot = snapshot121();
+      validateSave121(snapshot);
+      const revision = await api('/rest/v1/rpc/save_academy_progress', {
+        method:'POST',body:{expected_version:expected,new_payload:snapshot}
+      });
+      cloudRevision121 = revision;
+      cloudBaseline121 = JSON.stringify(snapshot);
+      remote = {revision,payload:snapshot};
+      draw('Cloud save synced · revision ' + revision);
+    }
+    credentials.onsubmit = event => {
+      event.preventDefault();
+      const signup = event.submitter === register;
+      const secret = password.value;
+      password.value = '';
+      operate(async () => {
+        const body = await api(signup ? '/auth/v1/signup' : '/auth/v1/token?grant_type=password', {
+          method:'POST',body:{email:email.value.trim(),password:secret}
+        });
+        if (!body?.access_token) return draw('Check your email to confirm the account, then sign in.');
+        cloudSession121 = body;
+        cloudRevision121 = cloudBaseline121 = undefined;
+        await checkRemote();
+      });
+    };
+    action('Check cloud save', checkRemote);
+    action('Save this device to cloud', async () => {
+      await checkRemote();
+      if (remote && !confirm('Replace your existing cloud save with this device’s progress?')) return;
+      await writeCloud(remote?.revision || 0);
+    });
+    action('Restore cloud save on this device', async () => {
+      await checkRemote();
+      if (remote) restoreSave121(remote.payload);
+    });
+    action('Sign out', async () => {
+      try { await api('/auth/v1/logout', {method:'POST'}); }
+      finally {
+        remote = cloudSession121 = cloudRevision121 = cloudBaseline121 = undefined;
+        draw();
+      }
+    });
+    clearInterval(cloudTimer121);
+    cloudTimer121 = setInterval(() => {
+      if (!cloudSession121 || cloudRevision121 === undefined || !navigator.onLine ||
+          window.__lsTest || JSON.stringify(snapshot121()) === cloudBaseline121) return;
+      operate(async () => {
+        try { await writeCloud(cloudRevision121); }
+        catch (error) {
+          cloudRevision121 = undefined;
+          draw('Automatic sync paused. ' + error.message + ' Check both saves before continuing.');
+        }
+      });
+    }, 15000);
+    draw();
+  }
+  let cloudTimer121;
+
+  const handoffKey121 = 'ls121-aviation-handoff';
+  const handoff121 = () => JSON.parse(localStorage.getItem(handoffKey121) || '{}');
+  const handoffSteps121 = [
+    ['Create and transfer a relay requirement', row => row?.inReport],
+    ['Post one receipt and leave one open', row => row?.received === 1 && row.canceled === 0 && outstanding9(row) === 1],
+    ['Cancel only the remaining balance', row => row?.received === 1 && row.canceled === 1 && outstanding9(row) === 0],
+    ['Link a replacement record in AMSRR', (row, replacement) => replacement?.inReport && replacement.sourceDoc === row?.id],
+    ['Verify the AMSRR turnover', (row, replacement) => row?.inReport && replacement?.inReport && outstanding9(replacement) > 0]
+  ];
+
+  function aviation121() {
+    handoffActive121 = false;
+    const p = open('Career assignment · Aviation turnover');
+    storyCrest(p);
+    const watch = handoff121();
+    const step = watch.step || 0;
+    const legalByTurnover = [
+      ['orders','Confirm the authorizing request before creating an official record.'],
+      ['statements','Record only the quantity physically received. Preserve the open balance.'],
+      ['statements','Keep the cancellation reason and receipt history available to the next watch.'],
+      ['property','Document the transfer and link the replacement to its source.'],
+      ['statements','Verify both the closed record and linked replacement before signing over.']
+    ];
+    storyLegalCard(p,legalByTurnover[step] || ['statements','Retain enough evidence for someone else to reconstruct the handoff.']);
+    const row = ws8.rows.find(record => record.id === watch.id);
+    const replacement = row && ws8.rows.find(record => record.sourceDoc === row.id && record.kind === 'CANN OUT');
+    if (step >= handoffSteps121.length) {
+      el('p', 'LSC Taylor signed off your turnover. The source and replacement records remain in the training registers.', p);
+      showCareerMilestone('Aviation turnover complete');
+      return btn(p, 'Open AMSRR', () => workstation8('AMSRR', replacement?.id));
+    }
+    el('p', [
+      'LT Rivera needs two simulated relay kits. Create the assigned training request and transfer it from OOMA to AMSRR.',
+      'One of the two kits arrived. Use the recorded requisition to post one receipt and verify the open balance.',
+      'The second kit is no longer needed. Cancel the remaining quantity and preserve the original receipt.',
+      'A separate simulated transfer requires a replacement. Use CANN OUT on the original record to create the linked requirement.',
+      'At turnover, verify that the closed order and open linked replacement both appear in AMSRR.'
+    ][step], p);
+    const status = el('p', row ? 'Assigned document ' + row.id : 'No training document opened yet.', p);
+    status.setAttribute('role','status');
+    function register(tab, id) {
+      handoffActive121 = true;
+      workstation8(tab, id);
+    }
+    btn(p, row ? 'Open assigned OOMA record' : 'Create assigned OOMA record', () => {
+      if (!row) {
+        const created = new9({item:'Training relay kit', niin:'TRAIN-121', pn:'KIT-121'}, {qty:2});
+        localStorage.setItem(handoffKey121, JSON.stringify({id:created.id, step, best:watch.best || 0}));
+        return register('OOMA', created.id);
+      }
+      register('OOMA', row.id);
+    });
+    if (row) btn(p, 'Open assigned AMSRR record', () => register('AMSRR', replacement?.id || row.id));
+    btn(p, 'Check assignment', () => {
+      if (!handoffSteps121[step][1](row, replacement)) {
+        status.textContent = handoffSteps121[step][0] + ' before submitting this step.';
+        return;
+      }
+      const best = Math.max(watch.best || 0, step + 1);
+      localStorage.setItem(handoffKey121, JSON.stringify({id:row.id, step:step + 1,best}));
+      if (best > (watch.best || 0)) reward(75, 'Aviation turnover · ' + handoffSteps121[step][0]);
+      aviation121();
+      if (step + 1 < handoffSteps121.length) showCareerMilestone('Turnover step complete');
+    });
+    if (row) btn(p, 'Start a new training record', () => {
+      if (!confirm('Start this assignment over? Existing training register records and earned XP will be retained.')) return;
+      localStorage.setItem(handoffKey121, JSON.stringify({step:0,best:watch.best || 0}));
+      aviation121();
+    });
+    btn(p, 'Open NAMP reference', () => source121(catalog121.find(entry => entry.id === 'namp')));
+  }
+
+  let handoffActive121 = false;
+  const close121 = close;
+  close = function () {
+    handoffActive121 = false;
+    close121();
+  };
+  const workstation121 = workstation8;
+  workstation8 = function (tab, id) {
+    workstation121(tab, id);
+    if (handoffActive121) btn(panel, 'Return to aviation assignment', aviation121);
+  };
+  const careerBase121 = career11;
+  career11 = function () {
+    careerBase121();
+    storyCrest(panel);
+    btn(panel, 'Aviation turnover · OOMA to AMSRR', aviation121);
+    storyLegalCard(panel);
+    const portrait = el('div', '', panel);
+    portrait.className = 'career-portrait';
+    portrait.innerHTML = avatar();
+    el('p', rank() + ' ' + profile.name + ' · ' + profile.station, portrait);
+  };
+  tiles[0].onclick = tiles[3].onclick = career11;
+  tile11('Aviation turnover', 'Linked OOMA and AMSRR assignment', aviation121);
+
+  avatar = function () {
+    const name = String(profile.name || 'SAILOR').replace(/[^\p{L}\p{N} .'-]/gu,'').trim().slice(0,14).toUpperCase();
+    const grade = ['SR','SA','SN','LS3','LS2','LS1','LSC','LSCS','LSCM'].indexOf(rank());
+    const variant = profile.uniformVariant || initialSailorUniform(profile).id;
+    const original = renderSailorPortrait(profile,variant,grade+1);
+    const template = (!profile.portraitStyle || profile.portraitStyle === 'Template') && variant === 'nwu';
+    const working = (profile.uniformVariant || initialSailorUniform(profile).id) === 'nwu';
+    const tape = !working ? '' : '<rect x="30" y="197" width="52" height="11" rx="2" fill="#142532"/>' +
+      '<text x="56" y="205" fill="#f1dfaa" font-size="5.6" text-anchor="middle">' + name + '</text>';
+    const servicePortrait = hasTemplateServicePortrait(profile,variant,grade+1);
+    const badge = renderNavyUniformInsignia(variant,grade+1,servicePortrait);
+    const award = !servicePortrait && variant !== 'ptu' && JSON.parse(localStorage.getItem(handoffKey121) || '{}').step >= handoffSteps121.length ?
+      '<g aria-label="Aviation turnover training ribbon"><rect x="119" y="190" width="15" height="5" fill="#d2a95e"/><path d="M124 190v5m5-5v5" stroke="#324c7c" stroke-width="2"/></g>' : '';
+    if (template) {
+      const identityPlate = '<rect x="0" y="184" width="192" height="36" fill="#071421" opacity=".78"/>';
+      return original.replace('</svg>',identityPlate + tape + badge + award + '</svg>');
+    }
+    return original.replace('</svg>', tape + badge + award + '</svg>');
+  };
+
+  tiles[1].onclick = nav.children[1].onclick = () => creator();
+
+  const saveKeys121 = [
+    'ls-study-v2','ls-rpg-v3','ls-v7-profile','ls8-work','ls11-campaign','ls10-exam',
+    'ls10-exam-E4','ls10-exam-E6','ls74-journal','ls74-reading','ls74-records','ls-publication-packs',
+    handoffKey121,...catalog121.map(entry => 'ls121-reader:' + entry.id)
+  ];
+
+  function snapshot121() {
+    return {schema:1, saves:Object.fromEntries(saveKeys121.map(key => [key, localStorage.getItem(key)]))};
+  }
+
+  function validateSave121(backup) {
+    if (!backup || backup.schema !== 1 || !backup.saves || Array.isArray(backup.saves)) throw Error('Choose an Academy V12.1 backup.');
+    const entries = Object.entries(backup.saves);
+    if (JSON.stringify(backup).length > 4000000 || !entries.some(([,value]) => value !== null)) throw Error('Backup is empty or too large.');
+    for (const [key, value] of entries) {
+      if (!saveKeys121.includes(key) || (value !== null && typeof value !== 'string')) throw Error('The backup contains an unsupported save entry.');
+      if (value === null) continue;
+      const data = JSON.parse(value);
+      if (!data || typeof data !== 'object') throw Error('Invalid save data in ' + key);
+      if (key === 'ls8-work' && (!Array.isArray(data.rows) || !Array.isArray(data.log))) throw Error('Invalid training register.');
+      if (key === 'ls11-campaign' && !Array.isArray(data)) throw Error('Invalid campaign progress.');
+      if (key.startsWith('ls10-exam') && !Array.isArray(data.answers)) throw Error('Invalid exam history.');
+    }
+  }
+
+  function downloadSave121() {
+    const blob = new Blob([JSON.stringify(snapshot121(), null, 2)], {type:'application/json'});
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'LS-Academy-player-backup.json';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+  }
+
+  function restoreSave121(backup) {
+    validateSave121(backup);
+    if (!confirm('Replace this browser’s Academy progress with the selected save?')) return false;
+    const before = snapshot121().saves;
+    const entries = Object.entries(backup.saves);
+    try {
+      for (const [key, value] of entries) {
+        if (value === null) localStorage.removeItem(key);
+        else localStorage.setItem(key, value);
+      }
+    } catch (error) {
+      for (const [key, value] of entries) localStorage.removeItem(key);
+      for (const [key] of entries) if (before[key] !== null) localStorage.setItem(key, before[key]);
+      throw error;
+    }
+    location.reload();
+    return true;
+  }
+
+  function personnel121() {
+    portal12();
+    const p = panel;
+    const status = el('p', 'Transfer gameplay and bookmarks between browsers with a save file.', p);
+    status.setAttribute('role','status');
+    btn(p, 'Export player backup', downloadSave121);
+    const input = el('input', '', el('label', 'Restore player backup', p));
+    input.type = 'file';
+    input.accept = '.json,application/json';
+    input.onchange = async () => {
+      try {
+        const file = input.files[0];
+        if (!file) return;
+        if (file.size > 8000000) throw Error('Backup file is too large.');
+        restoreSave121(JSON.parse(await file.text()));
+      } catch (error) {
+        status.textContent = 'Restore failed. ' + error.message;
+      } finally {
+        input.value = '';
+      }
+    };
+    cloud121(p);
+  }
+
+  [...grid.querySelectorAll('button')].forEach(tile => {
+    if (tile.querySelector('strong')?.textContent === 'Personnel access') {
+      tile.onclick = personnel121;
+      tile.querySelector('small').textContent = 'Profile and saves';
+    }
+  });
+  refresh();
+  openStoryReference();
+
 })();
+
+
+
+
+
+
+
+
+
+

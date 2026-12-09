@@ -1,0 +1,4 @@
+window.lsAcademyCloud = {
+  url: '',
+  key: ''
+};

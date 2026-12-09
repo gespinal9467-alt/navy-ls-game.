@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 52" role="img" aria-label="Anchor, USS Constitution and Eagle">
+  <g fill="#121611" stroke="#121611" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke-width="1" d="M30 15l-3-6 3-4 5 1 2 2-4 1 2 5 8-3 11-8-3 8-7 6-7 3-6 4-1-4-5 1-5-4-8-4-5-8 8 5 8 3z"/>
+    <circle cx="30" cy="15" r="3" fill="none" stroke-width="1.8"/>
+    <path d="M30 19v27m-8-22h16m-23 8c0 8 6 14 15 16 9-2 15-8 15-16m-36 6 6-7 4 8m22 0 4-8 6 7" fill="none" stroke-width="3"/>
+    <path d="M14 31h31l-4 6H20zM21 20v10m9-13v13m9-10v10" stroke-width="1.3"/>
+    <path d="M22 22l-4 7h8zm9-3-4 9h8zm9 3-4 7h8z" stroke-width=".7"/>
+  </g>
+</svg>

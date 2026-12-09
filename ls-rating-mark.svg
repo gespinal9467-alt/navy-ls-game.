@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 108" role="img" aria-label="Logistics Specialist crossed-key rating mark">
+  <defs>
+    <linearGradient id="metal" x2="0" y2="1">
+      <stop stop-color="#f3f5f6"/>
+      <stop offset=".5" stop-color="#c2cbd0"/>
+      <stop offset="1" stop-color="#8898a1"/>
+    </linearGradient>
+    <g id="key">
+      <path d="M56 36h12v38h14v7h-7v4h7v7h-7v4h7v8H56z" fill="url(#metal)" stroke="#43515d" stroke-width="2"/>
+      <ellipse cx="62" cy="21" rx="19" ry="14" fill="none" stroke="#43515d" stroke-width="11"/>
+      <ellipse cx="62" cy="21" rx="19" ry="14" fill="none" stroke="url(#metal)" stroke-width="8"/>
+    </g>
+  </defs>
+  <use href="#key" transform="translate(-10 0) rotate(-43 64 52)"/>
+  <use href="#key" transform="translate(138 0) scale(-1 1) rotate(-43 64 52)"/>
+</svg>
+

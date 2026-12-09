@@ -1,12 +1,3 @@
-LS Academy RPG V7.4 — Complete Career & Training Expansion (first implementation)
-Upload all files in this ZIP to your existing GitHub Pages repository root. Keep the separate local audio JSON OFF GitHub; import it from Audio Learning on your device after deployment. Existing save keys retained. Back up before updating.
-Five publicly cleared publication text packs included; four additional extracted text packs supplied separately for local use only. Text extraction may omit figures and scanned text. Historical P-485 Rev 6 has no original PDF supplied; study-card narration fallback. Existing chapter boundaries inherited and not independently verified; choose Entire publication for full coverage. Existing study bank unchanged.
-Four repeating career missions, selected DD 1348-1A fields with actual publication reference image, fictional OOMA register and AMSRR JSON transfer. Not official software or official file formats. No real operational data. Full authentic fillable forms, additional missions, detailed official software workflows, and grooming validation remain pending. Speech depends on browser/device voice support. Existing career backup does not include new journal, audio imports or simulator records.
+LS Academy RPG V12.1
 
-V7.5: detailed layered SVG portraits, face shape and eye color controls. Existing save keys retained. Illustrative uniforms and grooming, not verified official depictions.
-
-V8: March 2027 LS2 bibliography selector and keyword-based occupational filtering; existing cards are not independently verified. Missing references and glossary coverage are not fabricated. Original PDF import uses local IndexedDB and browser PDF rendering; no original PDFs bundled. Persistent fictional workstation shares records across OOMA, AMSRR and partial DD 1348-1A practice, with audit history and JSON transfer. No official system connectivity. Existing character art and career missions retained; realistic 3D art, full official forms, verified chapter mappings and device testing remain pending. Back up your existing data before replacing files.
-
-V9: shared aviation register, DDD status codes, receipts/cancellations, CANN replacement records, CSV export. Fictional training only. Existing V8 local storage migrated in place.
-
-V10 publication integration: original 4440.2E and 4400.1C PDFs, extracted text, chapter/appendix navigation, generated acronym practice cards (not independently validated), 175-question mixed practice exam with three-hour timer and latest exam review. PDFs are optional local downloads; text packs precached. Existing V9 gameplay retained. Other proposed V10 features are not implemented in this rebuild. Browser/iPhone testing pending.
+See README.md for GitHub Pages deployment, offline installation and optional accounts.

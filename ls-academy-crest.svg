@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-162 -182 324 364" role="img" aria-label="LS Academy shield with silver crossed keys">
+<defs><linearGradient id="steel" x1=".15" y1="0" x2=".85" y2="1"><stop stop-color="#edf5fa"/><stop offset=".25" stop-color="#879cab"/><stop offset=".49" stop-color="#c4d0d8"/><stop offset=".77" stop-color="#576b7c"/><stop offset="1" stop-color="#d4dfe5"/></linearGradient><linearGradient id="enamel" x2=".9" y2="1"><stop stop-color="#1b4a6b"/><stop offset=".44" stop-color="#102d48"/><stop offset="1" stop-color="#0b192a"/></linearGradient></defs>
+<g font-family="Arial,sans-serif">
+      <path d="M0-173c49 17 111 30 153 36v111C151 64 87 125 0 173-87 125-151 64-153-26v-111c42-6 104-19 153-36Z" fill="url(#steel)" stroke="#07101b" stroke-width="8"/>
+      <path d="M0-158c46 16 99 28 137 34v98C135 55 78 111 0 156-78 111-135 55-137-26v-98c38-6 91-18 137-34Z" fill="url(#enamel)" stroke="#f0f4fb" stroke-opacity=".58" stroke-width="1.7"/>
+      <path d="M0-158c46 16 99 28 137 34v26c-54-1-113-10-137-21-39 15-82 20-137 21v-26c38-6 91-18 137-34Z" fill="#4d7a9a" opacity=".23"/>
+      <path d="M0-140c43 14 86 24 121 30v84C119 47 72 98 0 139-72 98-119 47-121-26v-84c35-6 78-16 121-30Z" fill="none" stroke="#7a9db6" stroke-opacity=".61" stroke-width="1.15"/>
+      <g transform="translate(-106 -112) scale(1.66)"><defs>
+    <linearGradient id="metal-crest" x2="0" y2="1">
+      <stop stop-color="#f3f5f6"/>
+      <stop offset=".5" stop-color="#c2cbd0"/>
+      <stop offset="1" stop-color="#8898a1"/>
+    </linearGradient>
+    <g id="key-crest">
+      <path d="M56 36h12v38h14v7h-7v4h7v7h-7v4h7v8H56z" fill="url(#metal-crest)" stroke="#43515d" stroke-width="2"/>
+      <ellipse cx="62" cy="21" rx="19" ry="14" fill="none" stroke="#43515d" stroke-width="11"/>
+      <ellipse cx="62" cy="21" rx="19" ry="14" fill="none" stroke="url(#metal-crest)" stroke-width="8"/>
+    </g>
+  </defs>
+  <use href="#key-crest" transform="translate(-10 0) rotate(-43 64 52)"/>
+  <use href="#key-crest" transform="translate(138 0) scale(-1 1) rotate(-43 64 52)"/>
+</g>
+      <text x="0" y="92" text-anchor="middle" font-weight="750" font-size="33" letter-spacing="6" fill="#e5edf5">LS</text>
+      <path d="M-17 107h34" stroke="#95afc7" stroke-width="1.6"/>
+    </g>
+</svg>
