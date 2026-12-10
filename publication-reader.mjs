@@ -13,7 +13,11 @@ export async function readPublication(ui, entry, source, startPage) {
   passage.className = 'reader-passage';
   const paper = el('div', '', panel);
   paper.className = 'reader-paper';
-  const canvas = el('canvas', '', paper);
+  const sheet = el('div', '', paper);
+  sheet.className = 'practice-sheet';
+  const canvas = el('canvas', '', sheet);
+  const overlay = el('div', '', sheet);
+  overlay.className = 'practice-entries';
   canvas.className = 'publication-page';
   canvas.setAttribute('aria-label', 'Original publication page');
   const key = 'ls121-reader:' + entry.id;
@@ -59,6 +63,95 @@ export async function readPublication(ui, entry, source, startPage) {
     zoom.value = 100;
     let pageNumber = 1;
     let pageText = '';
+    let displayedPage = 0;
+    let practicing = false;
+    const practice = el('fieldset', '', panel);
+    practice.hidden = true;
+    panel.insertBefore(practice, paper);
+    el('legend', 'Form practice', practice);
+    el('p', 'Use fictional data. Click a field on the page to place an entry, or set its position with the controls below. Entries save on this device.', practice);
+    const feedback = el('p', '', practice);
+    feedback.setAttribute('role', 'status');
+    const coords = ['Across (%)', 'Down (%)'].map(caption => {
+      const input = el('input', '', el('label', caption, practice));
+      input.type = 'number';
+      input.min = 0;
+      input.max = 98;
+      input.step = 0.1;
+      input.value = '10';
+      return input;
+    });
+    const practiceActions = [];
+    const practiceKey = () => 'ls121-form-page:' + entry.id + ':' + pdf.fingerprints[0] + ':' + displayedPage;
+    let entries = [];
+    function saveEntries() {
+      try {
+        localStorage.setItem(practiceKey(), JSON.stringify(entries));
+        feedback.textContent = 'Practice draft saved on this device.';
+      } catch {
+        feedback.textContent = 'This device could not save the draft. Export it to keep a copy.';
+      }
+    }
+    function addEntry(x, y) {
+      if (!displayedPage) return;
+      if (![x,y].every(value => Number.isFinite(value) && value >= 0 && value <= 98)) {
+        feedback.textContent = 'Choose a position from 0 to 98 percent.';
+        return;
+      }
+      entries.push({x, y, value:''});
+      drawEntries();
+      overlay.lastElementChild?.focus();
+    }
+    const remove = el('select', '', el('label', 'Entry to remove', practice));
+    function drawEntries() {
+      for (const action of practiceActions) action.disabled = !displayedPage;
+      overlay.replaceChildren();
+      overlay.hidden = !practicing;
+      remove.replaceChildren();
+      if (!practicing) return;
+      entries.forEach((item, index) => {
+        const number = index + 1;
+        remove.add(new Option('Entry ' + number, String(index)));
+        const input = el('input', '', overlay);
+        input.setAttribute('aria-label', 'Practice entry ' + number);
+        input.style.left = item.x + '%';
+        input.style.top = item.y + '%';
+        input.value = item.value;
+        input.maxLength = 160;
+        input.style.width = Math.min(100-item.x, Math.max(9, input.value.length * 1.5 + 3)) + '%';
+        input.oninput = () => {
+          item.value = input.value;
+          input.style.width = Math.min(100-item.x, Math.max(9, input.value.length * 1.5 + 3)) + '%';
+          saveEntries();
+        };
+      });
+    }
+    btn(toolbar, 'Practice this page', () => {
+      practicing = !practicing;
+      practice.hidden = !practicing;
+      drawEntries();
+    });
+    practiceActions.push(btn(practice, 'Add practice entry', () => addEntry(...coords.map(input => input.valueAsNumber))));
+    practiceActions.push(btn(practice, 'Remove selected entry', () => {
+      if (!displayedPage || !entries.length) return;
+      entries.splice(Number(remove.value), 1);
+      saveEntries();
+      drawEntries();
+    }));
+    practiceActions.push(btn(practice, 'Export page draft', () => {
+      if (!displayedPage) return;
+      const blob = new Blob([JSON.stringify({publication:entry.title,page:displayedPage,entries},null,2)], {type:'application/json'});
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = entry.id + '-page-' + displayedPage + '-practice.json';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    }));
+    canvas.onclick = event => {
+      if (!practicing || !displayedPage) return;
+      const box = canvas.getBoundingClientRect();
+      addEntry(Math.min(98, 100*(event.clientX-box.left)/box.width), Math.min(98, 100*(event.clientY-box.top)/box.height));
+    };
     function remember(update) {
       Object.assign(resume, update);
       try { localStorage.setItem(key, JSON.stringify(resume)); }
@@ -70,6 +163,10 @@ export async function readPublication(ui, entry, source, startPage) {
       render?.cancel();
       pageNumber = Math.max(1, Math.min(pdf.numPages, Math.trunc(Number(number)) || 1));
       pageInput.value = pageNumber;
+      displayedPage = 0;
+      entries = [];
+      drawEntries();
+      feedback.textContent = '';
       pageText = '';
       status.textContent = 'Page ' + pageNumber + ' of ' + pdf.numPages;
       remember({page:pageNumber});
@@ -80,11 +177,18 @@ export async function readPublication(ui, entry, source, startPage) {
         const viewport = page.getViewport({scale:scale * Math.min(devicePixelRatio || 1, 2)});
         canvas.width = Math.ceil(viewport.width);
         canvas.height = Math.ceil(viewport.height);
-        canvas.style.width = (scale * 100) + '%';
+        sheet.style.width = (scale * 100) + '%';
+        canvas.style.width = '100%';
         render = page.render({canvas, viewport});
         const [content] = await Promise.all([page.getTextContent(), render.promise]);
         if (disposed || generation !== revision) return;
         pageText = content.items.map(item => (item.str || '') + (item.hasEOL ? '\n' : ' ')).join('').trim();
+        displayedPage = pageNumber;
+        try {
+          const stored = JSON.parse(localStorage.getItem(practiceKey()));
+          if (Array.isArray(stored)) entries = stored;
+        } catch {}
+        drawEntries();
         if (!pageText) status.textContent += ' · No searchable text on this page';
       } catch (error) {
         if (!disposed && generation === revision) status.textContent += ' · ' + error.message;

@@ -45,8 +45,75 @@ function select8(p,values){let s=el('select','',p);values.forEach((v,i)=>s.add(n
 function exam8(){let p=open('March 2027 • LS2 Advancement');el('p','October 2026 BIB • select a reference or occupational focus. Existing question bank is not independently validated.',p);let topic=select8(p,['All topics',...topics8.flatMap(g=>g.slice(1))]);let b=select8(p,bib8.map(x=>x[0])),s=el('select','',p),msg=el('p','',p);function fill(){s.replaceChildren(...bib8[+b.value][2].map((x,i)=>new Option(x,i)));msg.textContent=PUBS.some(x=>bib8[+b.value][1].test(x.name))?'Text/card pack available; section boundaries inherited.':'Reference pack missing; import authorized material in Study mode.'}b.onchange=fill;fill();function pool(){let entry=bib8[+b.value],i=PUBS.findIndex(x=>entry[1].test(x.name)),section=entry[2][+s.value];return all.filter(x=>x.p===i&&(section==='Full reference'||PUBS[i].sections[x.c].title.match(new RegExp('^'+section+'(?:\\s|$)'))))}btn(p,'175-question mixed exam • 3 hours',()=>{let cards=shuffle(all.slice()).slice(0,175);runExam(cards,10800/cards.length)});btn(p,'Previous exam review',()=>{let r=JSON.parse(localStorage.getItem('ls10-exam')||'null');let q=open('Previous exam review');if(!r)return el('p','No completed exam yet.',q);el('h3',r.score+' / '+r.total,q);r.answers.forEach(a=>{el('p',(a.ok?'Correct: ':'Incorrect: ')+a.v.a[0],q);el('small',a.v.a[1]+' • '+a.v.a[2]+' • '+a.v.pub+' • PDF page '+a.v.a[3],q)})});btn(p,'Practice selected section',()=>{let cards=pool();if(+topic.value){let words=topic.options[topic.selectedIndex].text.toLowerCase().split(/[^a-z]+/).filter(x=>x.length>4);cards=cards.filter(x=>words.some(w=>x.a.slice(0,3).join(' ').toLowerCase().includes(w)))}if(!cards.length)return msg.textContent='No matching cards. Try another section or all topics. Topic matching is keyword-based, not verified.';runExam(shuffle(cards.slice()).slice(0,25),90)});btn(p,'Read / listen to publication text',()=>{audio74();let i=PUBS.findIndex(x=>bib8[+b.value][1].test(x.name));if(i>=0){let selects=panel.querySelectorAll('select');selects[0].value=i;selects[0].onchange();let section=bib8[+b.value][2][+s.value];let j=PUBS[i].sections.findIndex(x=>x.title.match(new RegExp('^'+section+'(?:\\s|$)')));selects[1].value=j;selects[1].onchange()}});btn(p,'Original PDF library',pdf8);topics8.forEach(g=>{el('h3',g[0],p);el('p',g.slice(1).join(' • '),p)})}
 function pdf8(){let p=open('Original publication PDFs • local library'),b=select8(p,bib8.map(x=>x[0])),f=el('input','',p);f.type='file';f.accept='application/pdf,.pdf';let msg=el('p','Import only authorized PDFs. Stored on this device, not uploaded.',p);f.onchange=async()=>{try{let file=f.files[0];if(!file||!file.name.toLowerCase().endsWith('.pdf'))throw Error('Choose a PDF');await putLocal({name:'v8pdf-'+b.value,file});msg.textContent='Saved locally: '+file.name}catch(e){msg.textContent=e.message}};btn(p,'Download bundled PDF for offline use',async()=>{let path={0:'4440.2E.pdf',2:'4400.1C.pdf'}[b.value];if(!path)return msg.textContent='No bundled PDF for this reference.';try{let r=await fetch(path);if(!r.ok)throw Error('Download failed');let file=await r.blob();await putLocal({name:'v8pdf-'+b.value,file});let a=el('a','Save PDF to Files',p);a.href=URL.createObjectURL(file);a.download=path;msg.textContent='Saved in local library. Tap link to save a separate copy.'}catch(e){msg.textContent=e.message}});btn(p,'Open saved PDF',async()=>{let x=await getLocal('v8pdf-'+b.value);let bundled={0:'4440.2E.pdf',2:'4400.1C.pdf'}[b.value];if(!x&&!bundled)return msg.textContent='No PDF imported for this reference.';let u=x?URL.createObjectURL(x.file):bundled,a=el('a','Open original PDF in browser',p);a.href=u;a.target='_blank';a.rel='noopener';let frame=el('iframe','',p);frame.src=u;frame.style.cssText='width:100%;height:70vh;background:white';msg.textContent='If inline viewing is limited on iPhone, use the browser link.'})}
 let ws8;try{ws8=JSON.parse(localStorage.getItem('ls8-work')||'null')}catch{};ws8 ||= {rows:records.map((r,i)=>({...r,niin:'TRAIN-'+(i+1),qty:1,priority:'Routine',notes:'',due:'',report:'',form:{}})),log:[],day:1};function persist8(){localStorage.setItem('ls8-work',JSON.stringify(ws8))}function log8(t){ws8.log.unshift({time:new Date().toISOString(),text:t});persist8()}
-function workstation8(tab='OOMA',id){let p=open('Virtual Supply Workstation'),w=el('div','',p);w.className='training74';el('small','TRAINING ONLY • fictional data and workflows • Watch '+ws8.day,w);let nav8=el('div','',w);['OOMA','AMSRR','Forms','History'].forEach(t=>btn(nav8,t,()=>workstation8(t,id)));btn(nav8,'Publication library',pdf8);if(tab==='History'){ws8.log.forEach(x=>el('p',x.time+' • '+x.text,w));return}let rows=ws8.rows.filter(r=>tab!=='AMSRR'||r.inReport);let search=el('input','',w);search.placeholder='Search document / material / NIIN';let list=el('div','',w);function draw(){list.replaceChildren();rows.filter(r=>[r.id,r.item,r.niin].join(' ').toLowerCase().includes(search.value.toLowerCase())).forEach(r=>btn(list,`${r.id} | ${r.item} | ${r.status}`,()=>workstation8(tab,r.id)))}search.oninput=draw;draw();if(tab==='OOMA'){btn(w,'New training requirement',()=>{let r={id:'TRN-'+String(Date.now()),item:'Training material',niin:'TRAIN',qty:1,priority:'Routine',status:'Pending review',notes:'',due:'',form:{}};ws8.rows.push(r);log8('Created '+r.id);workstation8(tab,r.id)});btn(w,'Transfer register to AMSRR',()=>{ws8.rows.forEach(r=>r.inReport=true);log8('Transferred register to AMSRR');workstation8('AMSRR',id)});btn(w,'Export training JSON',()=>download74('ooma-v8-training.json',{type:'LS8-FICTIONAL',records:ws8.rows}))}if(tab==='AMSRR'){let f=el('input','',w);f.type='file';f.accept='.json';f.onchange=async()=>{try{let v=JSON.parse(await f.files[0].text());if(v.type!=='LS8-FICTIONAL'||!Array.isArray(v.records)||v.records.length>500||!v.records.every(r=>typeof r.id==='string'&&/^TRN-\d+$/.test(r.id)&&typeof r.item==='string'))throw Error('Invalid training file');v.records.forEach(r=>{let old=ws8.rows.find(x=>x.id===r.id);if(old)old.inReport=true;else ws8.rows.push({...r,inReport:true})});log8('Imported report');workstation8(tab)}catch(e){alert(e.message)}};btn(w,'Export report',()=>download74('amsrr-v8-training.json',{type:'LS8-FICTIONAL',records:rows}));btn(w,'Advance watch',()=>{ws8.day++;log8('Watch advanced; outstanding records retained');workstation8(tab)})}let r=rows.find(x=>x.id===id);if(!r)return;el('h3',r.id,w);function field8(label,key,type='text',obj=r){el('label',label,w);let x=el('input','',w);x.type=type;x.value=obj[key]??'';x.oninput=()=>{obj[key]=x.value;persist8()};return x}if(tab==='Forms'){r.form ||= {};let img=el('img','',w);img.src='form-reference.png';img.style.width='100%';el('p','DD 1348-1A partial practice fields • reference image above',w);[['Document number','doc'],['Unit of issue','unit'],['Quantity','qty'],['Unit price','price'],['Total price','total'],['Nomenclature','name']].forEach(([l,k])=>field8(l,k,'text',r.form));btn(w,'Populate from requirement',()=>{Object.assign(r.form,{doc:r.id,qty:r.qty,name:r.item});persist8();workstation8(tab,id)});btn(w,'Validate and save training document',()=>{let f=r.form;if(!f.doc||!f.unit||!f.name||!Number(f.qty)||!f.price||!f.total||Math.abs(Number(f.qty)*Number(f.price)-Number(f.total))>.01)return alert('Check required fields and total price.');r.formSaved=true;log8('Saved training form '+id);alert('Training document saved')});btn(w,'Export draft',()=>download74(id+'-form.json',r.form))}else{field8('Material','item');field8('Training NIIN','niin');field8('Quantity','qty','number');field8('Priority (training)','priority');field8('Estimated delivery','due','date');field8('Follow-up notes','notes');let status=select8(w,['Pending review','Reviewed','Ordered','Shipped','Received','Reconciled']);let k=['Pending review','Reviewed','Ordered','Shipped','Received','Reconciled'].indexOf(r.status);status.selectedIndex=Math.max(0,k);status.onchange=()=>{r.status=status.options[status.selectedIndex].text;log8(id+' status: '+r.status)};btn(w,'Save record / audit entry',()=>{log8('Updated '+id);alert('Saved locally')});btn(w,'Open associated form',()=>workstation8('Forms',id))}if(taskReturn)btn(w,'Return to mission debrief',()=>{let f=taskReturn;taskReturn=null;f()})}
+function workstation8(tab='OOMA',id){let p=open('Virtual Supply Workstation'),w=el('div','',p);w.className='training74';el('small','TRAINING ONLY • fictional data and workflows • Watch '+ws8.day,w);let nav8=el('div','',w);['OOMA','AMSRR','Forms','History'].forEach(t=>btn(nav8,t,()=>workstation8(t,id)));btn(nav8,'Publication library',pdf8);if(tab==='Forms')btn(w,'Practice forms from publications',publicationForms121);if(tab==='History'){ws8.log.forEach(x=>el('p',x.time+' • '+x.text,w));return}let rows=ws8.rows.filter(r=>tab!=='AMSRR'||r.inReport);let search=el('input','',w);search.placeholder='Search document / material / NIIN';let list=el('div','',w);function draw(){list.replaceChildren();rows.filter(r=>[r.id,r.item,r.niin].join(' ').toLowerCase().includes(search.value.toLowerCase())).forEach(r=>btn(list,`${r.id} | ${r.item} | ${r.status}`,()=>workstation8(tab,r.id)))}search.oninput=draw;draw();if(tab==='OOMA'){btn(w,'New training requirement',()=>{let r={id:'TRN-'+String(Date.now()),item:'Training material',niin:'TRAIN',qty:1,priority:'Routine',status:'Pending review',notes:'',due:'',form:{}};ws8.rows.push(r);log8('Created '+r.id);workstation8(tab,r.id)});btn(w,'Transfer register to AMSRR',()=>{ws8.rows.forEach(r=>r.inReport=true);log8('Transferred register to AMSRR');workstation8('AMSRR',id)});btn(w,'Export training JSON',()=>download74('ooma-v8-training.json',{type:'LS8-FICTIONAL',records:ws8.rows}))}if(tab==='AMSRR'){let f=el('input','',w);f.type='file';f.accept='.json';f.onchange=async()=>{try{let v=JSON.parse(await f.files[0].text());if(v.type!=='LS8-FICTIONAL'||!Array.isArray(v.records)||v.records.length>500||!v.records.every(r=>typeof r.id==='string'&&/^TRN-\d+$/.test(r.id)&&typeof r.item==='string'))throw Error('Invalid training file');v.records.forEach(r=>{let old=ws8.rows.find(x=>x.id===r.id);if(old)old.inReport=true;else ws8.rows.push({...r,inReport:true})});log8('Imported report');workstation8(tab)}catch(e){alert(e.message)}};btn(w,'Export report',()=>download74('amsrr-v8-training.json',{type:'LS8-FICTIONAL',records:rows}));btn(w,'Advance watch',()=>{ws8.day++;log8('Watch advanced; outstanding records retained');workstation8(tab)})}let r=rows.find(x=>x.id===id)||(tab==='Forms'?rows[0]:undefined);if(!r){if(tab==='Forms'){el('p','Create a training requirement in OOMA to start a form.',w);btn(w,'Open OOMA',()=>workstation8('OOMA'))}return}el('h3',r.id,w);function field8(label,key,type='text',obj=r){el('label',label,w);let x=el('input','',w);x.type=type;x.value=obj[key]??'';x.oninput=()=>{obj[key]=x.value;persist8()};return x}if(tab==='Forms'){renderTrainingForm(w,r)}else{field8('Material','item');field8('Training NIIN','niin');field8('Quantity','qty','number');field8('Priority (training)','priority');field8('Estimated delivery','due','date');field8('Follow-up notes','notes');let status=select8(w,['Pending review','Reviewed','Ordered','Shipped','Received','Reconciled']);let k=['Pending review','Reviewed','Ordered','Shipped','Received','Reconciled'].indexOf(r.status);status.selectedIndex=Math.max(0,k);status.onchange=()=>{r.status=status.options[status.selectedIndex].text;log8(id+' status: '+r.status)};btn(w,'Save record / audit entry',()=>{log8('Updated '+id);alert('Saved locally')});btn(w,'Open associated form',()=>workstation8('Forms',id))}if(taskReturn)btn(w,'Return to mission debrief',()=>{let f=taskReturn;taskReturn=null;f()})}
 const oldWork8=workstation8;
+
+function renderTrainingForm(panel, record) {
+  const draft = record.form ||= {};
+  el('h4', 'DD 1348-1A practice form', panel);
+  el('p', 'Select another requirement above to edit its form.', panel);
+  const reference = el('details', '', panel);
+  el('summary', 'Show publication example', reference);
+  const image = el('img', '', reference);
+  image.src = 'form-reference.png';
+  image.alt = 'Publication example of DD 1348-1A';
+  image.style.width = '100%';
+
+  const fields = [
+    ['Document number', 'doc'], ['Unit of issue', 'unit'], ['Quantity', 'qty'],
+    ['Unit price', 'price'], ['Total price', 'total'], ['Nomenclature', 'name']
+  ];
+  const inputs = new Map();
+  const feedback = el('p', '', panel);
+  feedback.setAttribute('role', 'status');
+  const setFeedback = message => { feedback.textContent = message; };
+
+  for (const [caption, key] of fields) {
+    const label = el('label', caption, panel);
+    const input = el('input', '', label);
+    input.value = draft[key] ?? '';
+    if (['qty', 'price', 'total'].includes(key)) input.inputMode = key === 'qty' ? 'numeric' : 'decimal';
+    input.oninput = () => {
+      draft[key] = input.value;
+      record.formSaved = false;
+      persist8();
+      setFeedback('Draft updated.');
+    };
+    inputs.set(key, input);
+  }
+  btn(panel, 'Populate from requirement', () => {
+    for (const [key, value] of Object.entries({doc:record.id, qty:record.qty, name:record.item})) {
+      inputs.get(key).value = draft[key] = String(value ?? '');
+    }
+    record.formSaved = false;
+    persist8();
+    setFeedback('Requirement details copied. Enter the unit and prices to finish.');
+  });
+  btn(panel, 'Validate and save training document', () => {
+    if (fields.some(([, key]) => !String(draft[key] ?? '').trim())) {
+      setFeedback('Complete all six fields before saving.');
+      return;
+    }
+    const quantity = Number(draft.qty);
+    const price = Number(draft.price);
+    const total = Number(draft.total);
+    if (!Number.isSafeInteger(quantity) || quantity <= 0 ||
+        ![price, total].every(value => Number.isFinite(value) && value >= 0)) {
+      setFeedback('Enter a positive whole quantity and valid nonnegative prices.');
+      return;
+    }
+    const expected = Math.round(quantity * price * 100);
+    if (!Number.isSafeInteger(expected) || expected !== Math.round(total * 100)) {
+      setFeedback('Total price must match quantity × unit price.');
+      return;
+    }
+    record.formSaved = true;
+    log8('Saved training form ' + record.id);
+    setFeedback('Training document saved.');
+  });
+  btn(panel, 'Export draft', () => download74(record.id + '-form.json', draft));
+  setFeedback(record.formSaved ? 'Training document saved.' : '');
+}
 function day9(){let d=new Date();return String(Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,1))/86400000)+1).padStart(3,'0')}
 function normalize9(r,i){let q=Math.max(1,Math.floor(Number(r.qty)||1));return Object.assign(r,{qty:q,received:r.received??(/Received|Reconciled/.test(r.status)?q:0),canceled:r.canceled??0,squad:r.squad||'050',wc:r.wc||['110','120','310'][i%3],buno:r.buno||'TRN'+String(i+1).padStart(3,'0'),mcn:r.mcn||'M'+(i+1),jcn:r.jcn||'J'+(i+1),pn:r.pn||r.niin||'TRAIN',code:r.code||(/Received|Reconciled/.test(r.status)?'COMPL':'OPEN'),activity:r.activity||'',julian:r.julian||day9(),kind:r.kind||'NORMAL',form:r.form||{}})}
 ws8.rows.forEach(normalize9);persist8();
@@ -329,19 +396,30 @@ avatar = function () {
     .replace('</svg>', '<path d="M27 216 48 197M165 216l-21-19M81 183l15 12 15-12" fill="none" stroke="#adbdc2" opacity=".26"/><g fill="#ffe6ce" opacity=".16"><ellipse cx="65" cy="102" rx="9" ry="4"/><ellipse cx="128" cy="102" rx="9" ry="4"/></g></svg>');
 };
 const sailorUniforms = [
-  {id:'nwu',name:'NWU Type III',use:'Working',base:'Working uniform',crop:[576,338,145,122]},
-  {id:'officer-khaki',name:'Service Khaki',use:'Officer / CPO reference',base:'Service uniform',crop:[736,338,145,122],reference:true},
-  {id:'officer-white',name:'Service White',use:'Officer reference',base:'Dress uniform',crop:[891,338,145,122],reference:true},
-  {id:'officer-blue',name:'Service Dress Blue',use:'Officer reference',base:'Dress uniform',crop:[1050,338,145,122],reference:true},
-  {id:'dress-blue',name:'Service Dress Blue',use:'Enlisted',base:'Dress uniform',crop:[576,518,145,116]},
-  {id:'dress-white',name:'Service Dress White',use:'Enlisted',base:'Dress uniform',crop:[736,518,145,116]},
-  {id:'service-khaki',name:'Khaki Service Shirt',use:'Training reference',base:'Service uniform',crop:[891,518,145,116],reference:true},
-  {id:'working-white',name:'Working White',use:'Historical reference',base:'Service uniform',crop:[1050,518,145,116],reference:true},
-  {id:'crackerjack',name:'White Sailor Jumper',use:'Enlisted dress',base:'Dress uniform',crop:[576,687,145,115]},
-  {id:'jumper-blue',name:'Blue Sailor Jumper',use:'Enlisted dress',base:'Dress uniform',crop:[736,687,145,115]},
-  {id:'service',name:'Navy Service Uniform',use:'Enlisted',base:'Service uniform',crop:[891,687,145,115]},
-  {id:'ptu',name:'Physical Training',use:'PTU',base:'Working uniform',crop:[1050,687,145,115]}
+  {id:'nwu',name:'NWU Type III',use:'Working',base:'Working uniform'},
+  {id:'officer-khaki',name:'Service Khaki',use:'Officer reference',base:'Service uniform',reference:true},
+  {id:'officer-white',name:'Service White',use:'Officer reference',base:'Dress uniform',reference:true},
+  {id:'officer-blue',name:'Service Dress Blue',use:'Officer reference',base:'Dress uniform',reference:true},
+  {id:'dress-blue',name:'Service Dress Blue',use:'Chief · E-7–E-9',minGrade:7,base:'Dress uniform'},
+  {id:'dress-white',name:'Service Dress White',use:'Chief · E-7–E-9',minGrade:7,base:'Dress uniform'},
+  {id:'service-khaki',name:'Service Khaki (Garrison)',use:'Chief · E-7–E-9',minGrade:7,base:'Service uniform'},
+  {id:'working-white',name:'Working White',use:'Historical reference',base:'Service uniform',reference:true},
+  {id:'crackerjack',name:'White Sailor Jumper',use:'E-1–E-6 dress',maxGrade:6,base:'Dress uniform'},
+  {id:'jumper-blue',name:'Blue Sailor Jumper',use:'E-1–E-6 dress',maxGrade:6,base:'Dress uniform'},
+  {id:'service',name:'Navy Service Uniform',use:'Enlisted',base:'Service uniform'},
+  {id:'ptu',name:'Physical Training',use:'PTU',base:'Working uniform'}
 ];
+
+function sailorUniformAllowed(uniform, grade) {
+  return !uniform.reference && grade >= (uniform.minGrade ?? 1) && grade <= (uniform.maxGrade ?? 9);
+}
+
+function sailorUniformAtGrade(variant, grade) {
+  if (variant === 'service-khaki' && grade < 7) return 'service';
+  if (variant === 'dress-blue' || variant === 'jumper-blue') return grade >= 7 ? 'dress-blue' : 'jumper-blue';
+  if (variant === 'dress-white' || variant === 'crackerjack') return grade >= 7 ? 'dress-white' : 'crackerjack';
+  return variant;
+}
 
 function initialSailorUniform(profile) {
   return sailorUniforms.find(uniform => uniform.id === profile.uniformVariant && !uniform.reference) ||
@@ -355,10 +433,11 @@ creator = function () {
   p.classList.add('sailor-creator','uniform-creator');
   const original = profile;
   const draft = {
-    ...original,
+    ...themedSailorAppearance(original),
     gender: original.gender === 'Female' ? 'Female' : 'Male',
-    uniformVariant: initialSailorUniform(original).id,
-    portraitStyle: original.portraitStyle || 'Template',
+    uniformVariant: sailorUniformAtGrade(initialSailorUniform(original).id,
+      ['SR','SA','SN','LS3','LS2','LS1','LSC','LSCS','LSCM'].indexOf(rank()) + 1),
+    portraitStyle: themedSailorAppearance(original).portraitStyle || 'Template',
     portraitLight: original.portraitLight || 'Golden hour',
     eyeShape: original.eyeShape || 'Almond',
     lips: original.lips || 'Balanced',
@@ -368,10 +447,6 @@ creator = function () {
   const grades = ['Seaman Recruit (SR)','Seaman Apprentice (SA)','Seaman (SN)','Petty Officer Third Class (LS3)',
     'Petty Officer Second Class (LS2)','Petty Officer First Class (LS1)','Chief Petty Officer (LSC)',
     'Senior Chief Petty Officer (LSCS)','Master Chief Petty Officer (LSCM)'];
-  const hairs = {
-    Male:['Buzz cut','Crew cut','High and tight','Short fade','Short side part','Short curls','Shaved'],
-    Female:['Low bun','Ponytail','Single braid','Cornrows','Locs','Pixie cut','Short bob','Natural curls','Twisted updo']
-  };
   p.replaceChildren();
   const header = el('header','',p);
   header.className = 'template-banner';
@@ -471,7 +546,7 @@ creator = function () {
     coverImage.innerHTML = art ? '<svg viewBox="38 0 120 68" role="img" aria-label="Cover placement illustration">'+art+'</svg>' : '';
     const descriptions = {
       ace:['NWU Type III. The ACE emblem sits above the visor. E-4 and up wear their rank on the center chest tab.','Uniform-Components/3603_1/'],
-      'enlisted-garrison':[grade >= 4 ? 'Place the eagle and chevrons on the wearer’s left, centered 2 inches from the front crease and 1½ inches above the bottom. The service shirt has devices on both collars.' : 'E-1 through E-3 wear the black garrison cap without a device.','Chapter-4/4331/'],
+      'enlisted-garrison':[grade >= 4 ? 'Place the eagle and chevrons on the wearer’s left, centered 2 inches from the front crease and 1½ inches above the bottom. The service shirt has devices on both collars.' : 'E-1 through E-3 wear a plain black garrison cap. E-2 and E-3 wear rate devices on both service-shirt collar points.','Chapter-4/4331/'],
       'chief-garrison':['Place the miniature fouled anchor on the wearer’s left, 2 inches from the front crease and 1½ inches above the bottom.','Chapter-4/4321/'],
       'chief-khaki-combination':['Center the Chief’s fouled anchor on the cap band. Silver stars identify Senior or Master Chief.','Chapter-4/4321/'],
       'chief-white-combination':['Center the Chief’s fouled anchor on the cap band. Silver stars identify Senior or Master Chief.','Chapter-4/4321/'],
@@ -503,7 +578,9 @@ creator = function () {
     profile = draft;
     try {
       effectiveGrade = ['SR','SA','SN','LS3','LS2','LS1','LSC','LSCS','LSCM'].indexOf(rank()) + 1;
-      portrait.innerHTML = avatar();
+      portrait.innerHTML = avatar(true);
+      const uniformPortrait = content.querySelector('.creator-uniform-preview');
+      if (uniformPortrait) uniformPortrait.innerHTML = avatar(true);
       identity.textContent = rank() + ' ' + (draft.name.trim() || 'Sailor');
     } finally { profile = original; }
     const startingGrade = Math.min(9,Math.max(1,Number(draft.base) || 1));
@@ -511,11 +588,23 @@ creator = function () {
     rankLabel.textContent = 'E-' + startingGrade + ' · ' + grades[startingGrade-1];
     previousRank.disabled = startingGrade === 1;
     nextRank.disabled = startingGrade === 9;
-    updateCoverGuide(uniform,effectiveGrade);
+    const previewGrade = Math.max(uniform.minGrade ?? 1, Math.min(uniform.maxGrade ?? 9,effectiveGrade));
+    const allowed = sailorUniformAllowed(uniform,effectiveGrade);
+    uniformGallery.querySelectorAll('[data-uniform]').forEach(card => {
+      const option = sailorUniforms.find(item => item.id === card.dataset.uniform);
+      card.classList.toggle('rank-preview-only', !sailorUniformAllowed(option,effectiveGrade));
+      const grade = Math.max(option.minGrade ?? 1, Math.min(option.maxGrade ?? 9,effectiveGrade));
+      const thumb = card.querySelector('.uniform-thumb');
+      thumb.innerHTML = renderSailorPortrait(draft,option.id,grade).replace('</svg>',
+        renderNavyUniformInsignia(option.id,grade,hasTemplateServicePortrait(draft,option.id,grade)) + '</svg>');
+    });
+    updateCoverGuide(uniform,previewGrade);
     appearanceName.textContent = (uniform.id === 'service' && effectiveGrade >= 7 ? 'Service Khaki (Chief)' : uniform.name) + (uniform.reference ? ' · Reference preview' : '');
     identityRate.hidden = false;
-    save.disabled = Boolean(uniform.reference);
-    error.textContent = uniform.reference ? 'Choose a playable uniform before saving this sailor.' : '';
+    save.disabled = !allowed;
+    error.textContent = uniform.reference ? 'Choose a playable uniform before saving this sailor.' :
+      allowed ? '' : uniform.minGrade ? 'This Chief uniform can be equipped at E-7 through E-9.' :
+      'Dress jumpers can be equipped at E-1 through E-6.';
     const summary = content.querySelector('.creator-confirm');
     if (summary) summary.textContent = [identity.textContent,appearanceName.textContent,draft.station,draft.command].filter(Boolean).join(' · ');
   }
@@ -535,7 +624,6 @@ creator = function () {
     const fields = el('div','',content);
     fields.className = 'creator-fields';
     const gender = field(fields,'Gender','gender',['Male','Female'],() => {
-      draft.hair = hairs[draft.gender][0];
       if (draft.gender === 'Female') draft.beard = 'Clean-shaven';
       go(active);
     });
@@ -546,86 +634,70 @@ creator = function () {
         go(active);
       }).className = 'match-template';
     }
-    if (draft.portraitStyle !== 'Illustrated') {
-      const tones = {Fair:'Light',Light:'Light',Medium:'Medium',Tan:'Medium',Deep:'Deep',Dark:'Deep'};
-      const current = draft.portraitPreset || draft.skin;
-      const preset = el('select','',el('label','Face preset',fields));
-      const cinematicPresets = ['Light','Medium','Deep'];
-      for (const value of ['Template',...cinematicPresets]) preset.add(new Option(value,value));
-      preset.value = draft.portraitStyle === 'Template' ? 'Template' : tones[current] || 'Medium';
-      preset.onchange = () => {
-        const style = preset.value === 'Template' ? 'Template' : 'Cinematic';
-        if (style === 'Cinematic') draft.portraitPreset = preset.value;
-        if (draft.portraitStyle !== style) {
-          draft.portraitStyle = style;
-          go(active);
-        } else {
-          updateHair();
-          paint();
-        }
-      };
-      const updateFaceTiles = optionTiles(preset,(value,index) => ({
-        label:value,
-        sprite:index === 0 ? 'template' : 'cinematic',
-        position:index === 0
-          ? (draft.gender === 'Female' ? '2.98% 31.14%' : '22.86% 20.96%')
-          : ((index - 1) * 50) + '% ' + (draft.gender === 'Female' ? 100 : 0) + '%'
-      }));
-      optionTiles(field(fields,'Skin tone','cinematicTone',['Natural','Fair','Light','Warm','Tan','Deep']),
-        value => ({label:value,color:skinColors[value]}));
-      const styleLabels = draft.gender === 'Female' ? ['Short bob','Low bun','Natural curls'] : ['Side part','Cropped','Short curls'];
-      const hairPreset = el('select','',el('label','Hair style (preset)',fields));
-      styleLabels.forEach((label,index) => hairPreset.add(new Option(label,cinematicPresets[index])));
-      hairPreset.value = preset.value;
-      hairPreset.onchange = () => {
-        preset.value = hairPreset.value;
-        preset.dispatchEvent(new Event('change'));
-      };
-      const updateHair = () => {
-        hairPreset.value = preset.value;
-        updateHairTiles();
-        updateFaceTiles();
-      };
-      const updateHairTiles = optionTiles(hairPreset,(_,index) => ({
-        label:styleLabels[index],sprite:'cinematic',position:(index * 50) + '% ' + (draft.gender === 'Female' ? 100 : 0) + '%'
-      }));
-      if (draft.gender === 'Male') {
-        optionTiles(field(fields,'Facial hair','cinematicBeard',['None','Mustache','Goatee','Beard']), (value,index) => ({
-          label:value,sprite:'grooming',position:(index * (100/3)) + '% 0'
-        }));
+    const tones = {Fair:'Light',Light:'Light',Medium:'Medium',Tan:'Medium',Deep:'Deep',Dark:'Deep'};
+    const current = draft.portraitPreset || draft.skin;
+    const preset = el('select','',el('label','Face preset',fields));
+    const cinematicPresets = ['Light','Medium','Deep'];
+    for (const value of ['Template',...cinematicPresets]) preset.add(new Option(value,value));
+    preset.value = draft.portraitStyle === 'Template' ? 'Template' : tones[current] || 'Medium';
+    preset.onchange = () => {
+      const style = preset.value === 'Template' ? 'Template' : 'Cinematic';
+      if (style === 'Cinematic') draft.portraitPreset = preset.value;
+      if (draft.portraitStyle !== style) {
+        draft.portraitStyle = style;
+        go(active);
+      } else {
+        updateHair();
+        paint();
       }
-      accentControls(fields);
-      if (draft.portraitStyle === 'Template') {
-        el('p','Template uses the original likeness. Select another face preset to edit individual appearance details.',fields).className = 'template-portrait-note';
-      }
-      field(fields,'Lighting','portraitLight',['Golden hour','Cool dusk','Studio neutral']);
-      if (draft.portraitStyle === 'Template') {
-        for (const label of fields.querySelectorAll('label')) {
-          const caption = label.firstChild.textContent;
-          if (['Gender','Face preset','Hair style (preset)'].includes(caption)) continue;
-          const input = label.querySelector('select,input');
-          if (input) input.disabled = true;
-          if (label.classList.contains('template-option-label')) {
-            for (const tile of label.nextElementSibling.querySelectorAll('button')) tile.disabled = true;
-          }
-        }
-      }
-      field(fields,'Portrait style','portraitStyle',['Template','Cinematic','Illustrated'],() => go(active));
-      return;
-    }
-    field(fields,'Face shape','face',['Balanced','Angular','Soft','Long','Round']);
-    field(fields,'Eye shape','eyeShape',['Almond','Hooded','Round']);
-    field(fields,'Brow shape','brow',['Natural','Straight','Arched']);
-    field(fields,'Nose shape','nose',['Balanced','Narrow','Broad']);
-    optionTiles(field(fields,'Skin tone','skin',['Fair','Light','Medium','Tan','Deep','Dark']),
+    };
+    const updateFaceTiles = optionTiles(preset,(value,index) => ({
+      label:value,
+      sprite:index === 0 ? 'template' : 'cinematic',
+      position:index === 0
+        ? (draft.gender === 'Female' ? '2.98% 31.14%' : '22.86% 20.96%')
+        : ((index - 1) * 50) + '% ' + (draft.gender === 'Female' ? 100 : 0) + '%'
+    }));
+    optionTiles(field(fields,'Skin tone','cinematicTone',['Natural','Fair','Light','Warm','Tan','Deep']),
       value => ({label:value,color:skinColors[value]}));
-    field(fields,'Complexion details','complexion',['None','Freckles','Beauty mark']);
-    field(fields,'Lip shape','lips',['Balanced','Subtle','Full']);
-    field(fields,'Hair style','hair',hairs[draft.gender]);
+    const styleLabels = draft.gender === 'Female' ? ['Short bob','Low bun','Natural curls'] : ['Side part','Cropped','Short curls'];
+    const hairPreset = el('select','',el('label','Hair style (preset)',fields));
+    styleLabels.forEach((label,index) => hairPreset.add(new Option(label,cinematicPresets[index])));
+    hairPreset.value = preset.value;
+    hairPreset.onchange = () => {
+      preset.value = hairPreset.value;
+      preset.dispatchEvent(new Event('change'));
+    };
+    const updateHair = () => {
+      hairPreset.value = preset.value;
+      updateHairTiles();
+      updateFaceTiles();
+    };
+    const updateHairTiles = optionTiles(hairPreset,(_,index) => ({
+      label:styleLabels[index],sprite:'cinematic',position:(index * 50) + '% ' + (draft.gender === 'Female' ? 100 : 0) + '%'
+    }));
+    if (draft.gender === 'Male') {
+      optionTiles(field(fields,'Facial hair','cinematicBeard',['None','Mustache','Goatee','Beard']), (value,index) => ({
+        label:value,sprite:'grooming',position:(index * (100/3)) + '% 0'
+      }));
+    }
     accentControls(fields);
-    if (draft.gender === 'Male') field(fields,'Facial hair','beard',
-      ['Clean-shaven','Regulation mustache','Beard — simulated medical waiver','Beard — simulated religious accommodation']);
-    field(fields,'Portrait style','portraitStyle',['Template','Cinematic','Illustrated'],() => go(active));
+    if (draft.portraitStyle === 'Template') {
+      el('p','Template uses the original likeness. Select another face preset to edit individual appearance details.',fields).className = 'template-portrait-note';
+    }
+    field(fields,'Lighting','portraitLight',['Golden hour','Cool dusk','Studio neutral']);
+    if (draft.portraitStyle === 'Template') {
+      for (const label of fields.querySelectorAll('label')) {
+        const caption = label.firstChild.textContent;
+        if (['Gender','Face preset','Hair style (preset)'].includes(caption)) continue;
+        const input = label.querySelector('select,input');
+        if (input) input.disabled = true;
+        if (label.classList.contains('template-option-label')) {
+          for (const tile of label.nextElementSibling.querySelectorAll('button')) tile.disabled = true;
+        }
+      }
+    }
+    field(fields,'Portrait style','portraitStyle',['Template','Cinematic'],() => go(active));
   }
   const skinColors = {Natural:'#d6b59d',Fair:'#eed0b8',Light:'#c49e85',Medium:'#b48258',Warm:'#bd8c54',Tan:'#956947',Deep:'#604535',Dark:'#34231d'};
   function accentControls(fields) {
@@ -693,13 +765,11 @@ creator = function () {
         for (const tile of uniformGallery.querySelectorAll('button')) tile.setAttribute('aria-pressed',String(tile === card));
         paint();
       });
+      card.dataset.uniform = uniform.id;
       card.setAttribute('aria-pressed',String(uniform.id === draft.uniformVariant));
       const thumb = el('span','',card);
       thumb.className = 'uniform-thumb';
       thumb.setAttribute('aria-hidden','true');
-      const [x,y,w,h] = uniform.crop;
-      thumb.style.setProperty('--uniform-size',`${167200/w}% ${94100/h}%`);
-      thumb.style.setProperty('--uniform-pos',`${x*100/(1672-w)}% ${y*100/(941-h)}%`);
       el('strong',uniform.name,card);
       el('small',uniform.use,card);
     }
@@ -714,7 +784,10 @@ creator = function () {
       content.append(serviceFields);
       el('p','Career XP determines later promotions.',content);
     }
-    if (active === 2) el('p','Choose a uniform from the gallery to see it on your sailor.',content);
+    if (active === 2) {
+      const uniformPortrait = el('div','',content);
+      uniformPortrait.className = 'creator-uniform-preview';
+    }
     serviceFields.hidden = active !== 1;
     uniformHeading.textContent = 'Uniform Selection (Based on Rank)';
     selectUniforms();
@@ -734,7 +807,12 @@ creator = function () {
       go(active);
     }
     if (active === 2) {
-      const choices = sailorUniforms.filter(uniform => !uniform.reference && uniform.id !== draft.uniformVariant);
+      const previous = profile;
+      profile = draft;
+      let grade;
+      try { grade = ['SR','SA','SN','LS3','LS2','LS1','LSC','LSCS','LSCM'].indexOf(rank()) + 1; }
+      finally { profile = previous; }
+      const choices = sailorUniforms.filter(uniform => sailorUniformAllowed(uniform,grade) && uniform.id !== draft.uniformVariant);
       const uniform = choices[Math.floor(Math.random() * choices.length)];
       draft.uniformVariant = uniform.id;
       draft.uniform = uniform.base;
@@ -885,8 +963,62 @@ if (legacyDiagnostics) {
   ];
   for (const entry of catalog121) entry.filename = entry.pdf || entry.id + '.pdf';
 
-  function source121(entry, page) {
+  async function publicationForms121() {
+    const p = open('Forms catalog');
+    btn(p, 'Back to Forms Training', forms74);
+    el('p', 'Find a form by number or purpose. Open a cited page to see the example and practice filling it in.', p);
+    const status = el('p', 'Loading form examples…', p);
+    const [{formExamples} = {}, index] = await Promise.all([
+      import('./forms-study.mjs'), fetch('./forms-index.json').then(response => {
+        if (!response.ok) throw Error('Forms index unavailable');
+        return response.json();
+      })
+    ]).catch(() => []);
+    if (!status.isConnected) return;
+    status.textContent = '';
+    const byId = new Map();
+    for (const entry of catalog121) {
+      for (const [page, ids] of index?.[entry.pdf] || []) {
+        for (const raw of ids) {
+          const id = raw.replace(/ FORM /g,' ').replace(/^([A-Z]+)(?=\d)/,'$1 ');
+          if (/^OF /.test(id) && !['OF 35','OF 1164'].includes(id)) continue;
+          if (['OPNAV 4790','DD 1348-1','DD 577S'].includes(id)) continue;
+          const sources = byId.get(id) || [];
+          if (!sources.some(source => source.entry === entry && source.page === page)) sources.push({entry,page});
+          byId.set(id,sources);
+        }
+      }
+    }
+    const search = el('input','',el('label','Find a form',p));
+    search.type = 'search';
+    const matches = el('div','',p);
+    const sorted = [...byId].sort(([a],[b]) => a.localeCompare(b,undefined,{numeric:true}));
+    function draw() {
+      const query = search.value.toLowerCase().replace(/[^a-z0-9]/g,'');
+      matches.replaceChildren();
+      const filtered = sorted.filter(([id]) => (id + (formExamples?.[id] || []).join(' ')).toLowerCase().replace(/[^a-z0-9]/g,'').includes(query));
+      status.textContent = filtered.length + ' form numbers found in publication text.';
+      for (const [id,sources] of filtered) {
+        const card = el('details','',matches);
+        const guide = formExamples?.[id];
+        el('summary', id + (guide ? ' · ' + guide[0] : ''), card);
+        el('p', guide?.[1] || 'Check the cited pages for the form’s purpose and the circumstances in which it is used.', card);
+        for (const {entry,page} of sources) btn(card, entry.title + ' · PDF page ' + page, () => source121(entry,page,true));
+      }
+    }
+    search.oninput = draw;
+    draw();
+    const browse = el('details','',p);
+    el('summary','Find a scanned form or import a publication',browse);
+    const select = el('select','',el('label','Publication',browse));
+    select.setAttribute('aria-label','Publication');
+    for (const entry of catalog121) select.add(new Option(entry.title + (entry.pdf ? '' : ' · PDF import'),entry.id));
+    btn(browse,'Browse publication pages',() => source121(catalog121.find(entry => entry.id === select.value),undefined,true));
+  }
+
+  function source121(entry, page, fromForms = false) {
     const p = open(entry.title);
+    if (fromForms) btn(p, 'Back to publication forms practice', publicationForms121);
     btn(p, 'Back to publication library', library121);
     if (entry.note) el('p',entry.note,p);
     if (entry.official) {
@@ -945,7 +1077,7 @@ if (legacyDiagnostics) {
       try {
         if (!(await file.slice(0, 8).text()).startsWith('%PDF-')) throw Error('Choose a valid PDF.');
         await putLocal({name:'ls121-pdf:' + entry.id, file});
-        if (input.isConnected && !p.hidden) source121(entry, page);
+        if (input.isConnected && !p.hidden) source121(entry, page, fromForms);
       } catch (error) {
         status.textContent = error.message;
       }
@@ -1153,6 +1285,108 @@ if (legacyDiagnostics) {
   }
 
 
+  async function miniExam121(grade) {
+    const p = open(grade + ' 30-question mini exam');
+    el('p','Study mode has no timer. Timed mode gives you 35 minutes total with review before submission. The exam submits automatically when time runs out.',p);
+    const setup = el('div','',p);
+    const {miniQuestions} = await import('./forms-study.mjs').catch(() => ({}));
+    if (!setup.isConnected) return;
+    if (!miniQuestions) return el('p','Mini exam data could not load.',setup);
+    function start(timed) {
+      setup.remove();
+      const questions = shuffle(miniQuestions[grade].slice()).map(item => ({...item, options:shuffle(item.choices.slice())}));
+      const answers = Array(questions.length).fill(null);
+      const header = el('p','',p);
+      const clock = el('p',timed ? '35:00 remaining' : 'Untimed',p);
+      clock.setAttribute('role','timer');
+      const screen = el('div','',p);
+      let current = 0;
+      let finished = false;
+      let interval;
+      let observer;
+      const deadline = Date.now() + 35 * 60000;
+      function finish(expired) {
+        if (finished) return;
+        finished = true;
+        clearInterval(interval);
+        observer?.disconnect();
+        const tally = new Map();
+        const correct = questions.filter((item,index) => {
+          const key = item.topic[0];
+          const row = tally.get(key) || [0,0];
+          row[1]++;
+          const ok = answers[index] === item.choices[0];
+          if (ok) row[0]++;
+          tally.set(key,row);
+          return ok;
+        }).length;
+        header.textContent = correct + ' / ' + questions.length + ' correct';
+        clock.textContent = (expired ? 'Time ended · ' : '') + answers.filter(answer => answer === null).length + ' unanswered';
+        screen.replaceChildren();
+        for (const [topic,[score,count]] of tally) el('p',topic + ' · ' + score + ' / ' + count,screen);
+        const reference = catalog121.find(item => item.id === 'p485-i9');
+        questions.forEach((item,index) => {
+          const review = el('details','',screen);
+          el('summary',(answers[index] === item.choices[0] ? 'Correct · ' : 'Review · ') + item.question,review);
+          el('p',item.topic[0] + ' · ' + item.topic[1],review);
+          el('p','Your answer: ' + (answers[index] ?? 'Unanswered'),review);
+          el('p','Correct answer: ' + item.choices[0],review);
+          btn(review,'Open NAVSUP P-485 Vol I',() => source121(reference));
+          el('small',PUBS[0].sections[item.topic[2]].title,review);
+        });
+        btn(screen,'Start another mini exam',() => miniExam121(grade));
+      }
+      function show() {
+        screen.replaceChildren();
+        const item = questions[current];
+        header.textContent = 'Question ' + (current + 1) + ' of ' + questions.length;
+        el('small',item.topic[0] + ' · ' + item.topic[1],screen);
+        const group = el('fieldset','',screen);
+        el('legend',item.question,group);
+        for (const option of item.options) {
+          const label = el('label','',group);
+          label.style.display = 'block';
+          const input = el('input','',label);
+          input.type = 'radio';
+          input.name = 'mini-exam-answer';
+          input.checked = answers[current] === option;
+          label.append(document.createTextNode(option));
+          input.onchange = () => { answers[current] = option; };
+        }
+        if (current > 0) btn(screen,'Previous question',() => { current--; show(); });
+        if (current < questions.length-1) btn(screen,'Next question',() => { current++; show(); });
+        btn(screen,'Review and submit',reviewAnswers);
+      }
+      function reviewAnswers() {
+        screen.replaceChildren();
+        header.textContent = 'Review before submitting';
+        questions.forEach((item,index) => btn(screen,(index+1) + ' · ' + (answers[index] === null ? 'Unanswered' : 'Answered'),() => {
+          current = index;
+          show();
+        }));
+        btn(screen,'Submit mini exam',() => finish(false));
+      }
+      if (timed) {
+        function tick() {
+          const seconds = Math.max(0,Math.ceil((deadline-Date.now())/1000));
+          if (!seconds) return finish(true);
+          clock.textContent = Math.floor(seconds/60) + ':' + String(seconds%60).padStart(2,'0') + ' remaining';
+        }
+        interval = setInterval(tick,250);
+        observer = new MutationObserver(() => {
+          if (!screen.isConnected || p.hidden) {
+            clearInterval(interval);
+            observer.disconnect();
+          }
+        });
+        observer.observe(p,{childList:true,attributes:true,attributeFilter:['hidden']});
+      }
+      show();
+    }
+    btn(setup,'Start untimed',() => start(false));
+    btn(setup,'Start 35-minute timer',() => start(true));
+  }
+
   function study121() {
     const p = open('Advancement study and practice');
     for (const [grade, name, setup] of [
@@ -1166,6 +1400,7 @@ if (legacyDiagnostics) {
         activeExamGrade = grade;
         runExam(questionSet121(grade), 90);
       });
+      if (grade !== 'E4') btn(row, '30-question mini exam', () => miniExam121(grade));
       if (grade !== 'E4') btn(row, 'Bibliography practice', () => {
         activeExamGrade = grade;
         setup();
@@ -1484,23 +1719,24 @@ if (legacyDiagnostics) {
   tiles[0].onclick = tiles[3].onclick = career11;
   tile11('Aviation turnover', 'Linked OOMA and AMSRR assignment', aviation121);
 
-  avatar = function () {
-    const name = String(profile.name || 'SAILOR').replace(/[^\p{L}\p{N} .'-]/gu,'').trim().slice(0,14).toUpperCase();
+  avatar = function (allowPreview = false) {
+    const name = (String(profile.name || 'SAILOR').includes(',') ? String(profile.name).split(',')[0].trim() : String(profile.name || 'SAILOR').trim().split(/\s+/).at(-1)).replace(/[^\p{L}\p{N} .'-]/gu,'').trim().slice(0,14).toUpperCase();
     const grade = ['SR','SA','SN','LS3','LS2','LS1','LSC','LSCS','LSCM'].indexOf(rank());
-    const variant = profile.uniformVariant || initialSailorUniform(profile).id;
-    const original = renderSailorPortrait(profile,variant,grade+1);
-    const template = (!profile.portraitStyle || profile.portraitStyle === 'Template') && variant === 'nwu';
-    const working = (profile.uniformVariant || initialSailorUniform(profile).id) === 'nwu';
-    const tape = !working ? '' : '<rect x="30" y="197" width="52" height="11" rx="2" fill="#142532"/>' +
-      '<text x="56" y="205" fill="#f1dfaa" font-size="5.6" text-anchor="middle">' + name + '</text>';
-    const servicePortrait = hasTemplateServicePortrait(profile,variant,grade+1);
-    const badge = renderNavyUniformInsignia(variant,grade+1,servicePortrait);
-    const award = !servicePortrait && variant !== 'ptu' && JSON.parse(localStorage.getItem(handoffKey121) || '{}').step >= handoffSteps121.length ?
+    const choice = initialSailorUniform(profile);
+    const requested = allowPreview && sailorUniforms.find(uniform => uniform.id === profile.uniformVariant);
+    const variant = requested?.id || sailorUniformAtGrade(choice.id,grade+1);
+    const portraitGrade = requested ? Math.max(requested.minGrade ?? 1, Math.min(requested.maxGrade ?? 9,grade+1)) : grade+1;
+    const original = renderSailorPortrait(profile,variant,portraitGrade);
+    const working = variant === 'nwu';
+    const tape = !working ? '' : '<g data-placement="nwu-tapes" fill="#273021">' +
+      '<rect x="33" y="205" width="48" height="9" rx=".8" fill="#777a5a"/>' +
+      '<rect x="111" y="205" width="48" height="9" rx=".8" fill="#777a5a"/>' +
+      '<g font-size="5.3" font-weight="700" text-anchor="middle"><text x="57" y="211.6">' + name +
+      '</text><text x="135" y="211.6">U.S. NAVY</text></g></g>';
+    const servicePortrait = hasTemplateServicePortrait(profile,variant,portraitGrade);
+    const badge = renderNavyUniformInsignia(variant,portraitGrade,servicePortrait);
+    const award = ['dress-blue','dress-white','jumper-blue','crackerjack'].includes(variant) && JSON.parse(localStorage.getItem(handoffKey121) || '{}').step >= handoffSteps121.length ?
       '<g aria-label="Aviation turnover training ribbon"><rect x="119" y="190" width="15" height="5" fill="#d2a95e"/><path d="M124 190v5m5-5v5" stroke="#324c7c" stroke-width="2"/></g>' : '';
-    if (template) {
-      const identityPlate = '<rect x="0" y="184" width="192" height="36" fill="#071421" opacity=".78"/>';
-      return original.replace('</svg>',identityPlate + tape + badge + award + '</svg>');
-    }
     return original.replace('</svg>', tape + badge + award + '</svg>');
   };
 
@@ -1512,8 +1748,14 @@ if (legacyDiagnostics) {
     handoffKey121,...catalog121.map(entry => 'ls121-reader:' + entry.id)
   ];
 
+  function publicationDraftKey121(key) {
+    return catalog121.some(entry => key.startsWith('ls121-form-page:' + entry.id + ':')) &&
+      /^ls121-form-page:[a-z0-9-]+:[a-f0-9]+:[1-9]\d*$/i.test(key);
+  }
+
   function snapshot121() {
-    return {schema:1, saves:Object.fromEntries(saveKeys121.map(key => [key, localStorage.getItem(key)]))};
+    const keys = [...saveKeys121, ...Object.keys(localStorage).filter(publicationDraftKey121).sort()];
+    return {schema:1, saves:Object.fromEntries(keys.map(key => [key, localStorage.getItem(key)]))};
   }
 
   function validateSave121(backup) {
@@ -1521,10 +1763,15 @@ if (legacyDiagnostics) {
     const entries = Object.entries(backup.saves);
     if (JSON.stringify(backup).length > 4000000 || !entries.some(([,value]) => value !== null)) throw Error('Backup is empty or too large.');
     for (const [key, value] of entries) {
-      if (!saveKeys121.includes(key) || (value !== null && typeof value !== 'string')) throw Error('The backup contains an unsupported save entry.');
+      if ((!saveKeys121.includes(key) && !publicationDraftKey121(key)) || (value !== null && typeof value !== 'string')) throw Error('The backup contains an unsupported save entry.');
       if (value === null) continue;
       const data = JSON.parse(value);
       if (!data || typeof data !== 'object') throw Error('Invalid save data in ' + key);
+      if (publicationDraftKey121(key) && (!Array.isArray(data) || data.some(item =>
+        !item || typeof item.value !== 'string' || item.value.length > 160 ||
+        ![item.x,item.y].every(value => Number.isFinite(value) && value >= 0 && value <= 98)))) {
+        throw Error('Invalid publication form draft.');
+      }
       if (key === 'ls8-work' && (!Array.isArray(data.rows) || !Array.isArray(data.log))) throw Error('Invalid training register.');
       if (key === 'ls11-campaign' && !Array.isArray(data)) throw Error('Invalid campaign progress.');
       if (key.startsWith('ls10-exam') && !Array.isArray(data.answers)) throw Error('Invalid exam history.');
@@ -1552,7 +1799,7 @@ if (legacyDiagnostics) {
       }
     } catch (error) {
       for (const [key, value] of entries) localStorage.removeItem(key);
-      for (const [key] of entries) if (before[key] !== null) localStorage.setItem(key, before[key]);
+      for (const [key] of entries) if (typeof before[key] === 'string') localStorage.setItem(key, before[key]);
       throw error;
     }
     location.reload();

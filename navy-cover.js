@@ -3,8 +3,9 @@
 function navyCoverFor(uniform, grade) {
   if (uniform === 'nwu') return 'ace';
   if (uniform === 'officer-white' || uniform === 'officer-blue') return 'officer-combination';
-  if (uniform === 'officer-khaki') return grade >= 7 ? 'chief-khaki-combination' : 'officer-garrison';
-  if (uniform === 'service' || uniform === 'service-khaki') return grade >= 7 ? 'chief-garrison' : 'enlisted-garrison';
+  if (uniform === 'officer-khaki') return 'officer-garrison';
+  if (uniform === 'service') return grade >= 7 ? 'chief-khaki-combination' : 'enlisted-garrison';
+  if (uniform === 'service-khaki') return grade >= 7 ? 'chief-garrison' : 'enlisted-garrison';
   if (['dress-white','dress-blue','crackerjack','jumper-blue'].includes(uniform)) {
     return grade >= 7 ? 'chief-white-combination' : 'white-hat';
   }
@@ -17,10 +18,10 @@ function renderPettyOfficerDevice(grade, finish = 'silver') {
   const id = 'po-device-' + ++pettyOfficerDeviceSerial;
   const use = suffix => 'url(#' + id + suffix + ')';
   const embroidered = finish === 'embroidered';
-  const edge = embroidered ? '#797f82' : '#465159';
-  const metal = embroidered ? '#c7ced1' : use('-metal');
-  const shade = embroidered ? '#60686c' : '#646e76';
-  const shine = embroidered ? '#d3dbdf' : '#f7fafc';
+  const edge = embroidered ? '#54604a' : '#465159';
+  const metal = embroidered ? '#172019' : use('-metal');
+  const shade = embroidered ? '#1d251e' : '#646e76';
+  const shine = embroidered ? '#374130' : '#f7fafc';
   const chevrons = Array.from({length:grade-3}, (_,index) => `
     <g data-chevron="${index+1}" transform="translate(0 ${57+index*13})">
       <path d="M10 0c13 2 27 7 40 15C63 7 77 2 90 0v9C75 12 63 17 50 25 37 17 25 12 10 9Z"
@@ -80,59 +81,74 @@ function navyCoverDevice(grade, kind) {
   return renderPettyOfficerDevice(grade,kind);
 }
 
+let coverArtSerial = 0;
+const combinationCutout = 'M7 208C7 154 87 99 191 98C296 98 378 156 380 211C381 237 357 259 330 274L338 300Q350 311 340 327L336 336Q353 380 326 391Q283 407 192 404Q99 406 60 390Q39 380 49 341L45 328Q38 315 47 301L51 273Q7 252 7 208Z';
+const coverFabric = {
+  ace: [0,0, [13,106,360,295], [45,1,103,60], 'M15 156C26 137 102 107 195 107C285 104 351 134 367 154Q378 180 364 220L350 243Q356 269 350 302Q357 335 349 371Q340 404 311 399Q195 373 65 399Q36 403 26 364Q24 324 32 295L34 245Q17 229 15 192Z'],
+  'enlisted-garrison':[1,0,[14,94,349,316],[46,0,99,62],'M14 355Q25 295 55 224Q82 175 142 146Q201 112 260 95Q282 88 294 112Q328 169 337 214Q354 251 361 304Q372 360 339 380Q296 410 276 409Q148 405 71 385L17 368Z'],
+  'white-hat':[2,0,[7,137,372,233],[45,5,104,56],'M8 210Q15 196 68 189Q120 140 193 137Q260 134 312 187Q363 189 378 207Q386 217 372 241L354 328Q348 353 307 359Q203 376 100 363Q43 358 28 333L12 246Q3 225 8 210Z'],
+  'chief-garrison':[3,0,[20,88,355,323],[46,0,99,62],'M20 357Q37 293 56 222Q88 181 143 148Q210 112 269 91Q292 82 305 115Q324 148 341 208Q356 259 368 310Q384 350 363 369Q331 401 283 411Q155 406 80 386L23 371Z'],
+  'chief-white-combination':[0,512,[7,98,374,307],[42,0,110,64],combinationCutout],
+  'officer-combination':[1,512,[7,98,374,307],[42,0,110,64],combinationCutout],
+  'chief-khaki-combination':[2,512,[7,98,374,307],[42,0,110,64],combinationCutout]
+};
+
 function renderNavyCover(uniform, grade) {
   const kind = navyCoverFor(uniform,grade);
   if (!kind) return '';
-  const device = navyCoverDevice(grade);
-  const officer = navyCoverDevice(grade,'officer');
-  const shield = (x,y,mark,s) => `<g transform="translate(${x} ${y}) scale(${s})">${mark}</g>`;
+  const [column,row,[left,top,width,height],[x,y,w,h],outline] = coverFabric[kind === 'officer-garrison' ? 'chief-garrison' : kind];
+  const clip = 'cover-fabric-' + ++coverArtSerial;
+  const transform = `translate(${x} ${y}) scale(${w/width} ${h/height}) translate(${-left} ${-top})`;
+  const badge = (mark, x, y, size, placement = 'front-band') => mark ?
+    `<g data-placement="${placement}" transform="translate(${x} ${y}) scale(${size})" style="filter:drop-shadow(0 .6px .6px #11161b)">${mark}</g>` : '';
+  let device = '';
   if (kind === 'ace') {
-    return '<g class="navy-cover-art" data-cover="ace"><path d="M49 49l5-23 19-12h47l19 12 5 23-8 10H58z" fill="#626b4d" stroke="#333a2e"/><path d="M54 26l19-12 1 12 12-4 4-8h16v11l17 1-3-12 19 12-2 11-14-3-1 7-16-4v10l-17-5-1-7-13 3-7-6-13 4z" fill="#3c4936"/><path d="M57 49q39-6 79 0l13 10q-51 10-106 0z" fill="#626d52" stroke="#303930" stroke-width="1.2"/><image href="nwu-ace.svg" x="82" y="23" width="29" height="25"/></g>';
+    device = '<image href="nwu-ace.svg" x="83" y="8" width="25" height="25" opacity=".88"/>';
+  } else if (kind === 'officer-garrison') {
+    device = badge(navyCoverDevice(grade,'officer'),110,35,.18,'wearer-left-cover') +
+      '<path d="M65 40h1.8v8H65zm4 0h1.8v8H69z" fill="#d1d8dd" stroke="#53636d" stroke-width=".45"/>';
+  } else if (kind.endsWith('garrison')) {
+    device = badge(navyCoverDevice(grade),108,37,.18,'wearer-left-cover');
+  } else if (kind.endsWith('combination')) {
+    device = badge(navyCoverDevice(grade,kind === 'officer-combination' ? 'officer' : undefined),84,18,.25);
   }
-  if (kind.endsWith('garrison')) {
-    const officerCap = kind === 'officer-garrison';
-    const black = kind === 'enlisted-garrison';
-    const tone = black ? '#22282e' : '#9b8b6f';
-    const seam = black ? '#51575d' : '#beae8a';
-    const capMark = officerCap ? officer : device;
-    return `<g class="navy-cover-art" data-cover="${kind}">
-      <path d="M46 59q10-25 36-40 19-12 31-11 14 1 31 22l10 19-11 12q-21 6-53-2z" fill="${tone}" stroke="#1a2025"/>
-      <path d="M49 55q22-25 35-26 21 13 34 14 13 2 25-10l10 17-11 12q-28 6-54-4z" fill="${tone}" stroke="${seam}" stroke-width="1"/>
-      <path d="M75 23q20 14 42 20M51 54q34-14 71 2" fill="none" stroke="${seam}" opacity=".6"/>
-      ${shield(111,30,capMark,.24)}
-      ${officerCap ? '<path d="M68 40h3v12h-3zm5-1h3v12h-3z" fill="#e4edf3" stroke="#74808b" stroke-width=".4"/>' : ''}
-    </g>`;
-  }
-  if (kind === 'white-hat') {
-    return '<g class="navy-cover-art" data-cover="white-hat"><path d="M51 34q44-9 92 0l-7 23q-41 13-78 0z" fill="#f4f4ed" stroke="#919a9e"/><path d="M58 49q35 8 79-1l-1 10q-40 12-77 0z" fill="#d8dce0"/><path d="M52 36q45 10 91-2" stroke="#aeb5b9" fill="none"/></g>';
-  }
-  const officerCap = kind === 'officer-combination';
-  const crown = kind === 'chief-khaki-combination' ? '#a69473' : '#f1f1ec';
-  return `<g class="navy-cover-art" data-cover="${kind}">
-    <path d="M45 38q0-18 28-29 26-9 54 0 21 6 22 24l-13 12H59z" fill="${crown}" stroke="#909798" stroke-width="1.2"/>
-    <path d="M59 35q32-10 76 0l1 19H58z" fill="#18202a" stroke="#29313c"/>
-    <path d="M58 51q40-4 79 0l12 8q-49 12-104 0z" fill="#10141b" stroke="#565e64"/>
-    <path d="M58 50h79" stroke="${officerCap ? '#e7bf5e' : '#11171e'}" stroke-width="3"/>
-    <circle cx="59" cy="50" r="2" fill="#c6a76b"/><circle cx="135" cy="50" r="2" fill="#c6a76b"/>
-    ${shield(77,17,officerCap ? officer : device,.39)}
+  return `<g class="navy-cover-art" data-cover="${kind}" data-cover-material="fabric">
+    <g transform="${transform}">
+      <defs><clipPath id="${clip}"><path d="${outline}"/></clipPath></defs>
+      <image href="sailor-cover-fabric.png" x="${-column*384}" y="${-row}" width="1536" height="1024" clip-path="url(#${clip})"/>
+    </g>
+    ${device}
   </g>`;
 }
 
 function renderNavyUniformInsignia(uniform,grade,servicePortrait = false) {
-  if (grade < 4 || uniform === 'ptu' || uniform.startsWith('officer-') || uniform === 'working-white') return '';
-  const device = navyCoverDevice(grade,uniform === 'nwu' ? 'embroidered' : 'silver');
+  if (grade < 1 || uniform === 'ptu' || uniform.startsWith('officer-') || uniform === 'working-white') return '';
+  if (uniform === 'nwu' && grade < 4) return '';
+  const apprentice = grade === 2 || grade === 3;
+  const stripesFor = (fill, count) => Array.from({length:count},(_,i) =>
+    '<path d="M4 26L52 2v12L4 38z" fill="' + fill + '" transform="translate(0 ' + i*15 + ')"/>').join('');
+  const device = apprentice ? stripesFor('#e1e6e9',grade) :
+    navyCoverDevice(grade,uniform === 'nwu' ? 'embroidered' : 'silver');
   if (uniform === 'nwu') {
-    return '<g data-placement="chest-tab"><rect x="84" y="188" width="23" height="27" rx="1" fill="#161a1d"/><g transform="translate(85 192) scale(.21)">'+device+'</g></g>';
+    return '<g data-placement="chest-tab"><rect x="84" y="188" width="23" height="27" rx="1" fill="#6e7556" stroke="#4b523d" stroke-width=".6"/><path d="M86 191h6v4h-6zm13 2h5v5h-5zm-8 13h8v4h-8z" fill="#596145"/><g transform="translate(85 192) scale(.21)">'+device+'</g></g>';
   }
   if (uniform === 'service' || uniform === 'service-khaki') {
-    const inwardDevice = navyCoverDevice(grade);
+    if (!device) return '';
+    const inwardDevice = apprentice ? device : navyCoverDevice(grade);
     if (servicePortrait) {
       return '<g data-placement="both-collar-points" style="filter:drop-shadow(0 .32px .4px #3b291d)"><g transform="translate(55 176) rotate(-27 6 6) scale(.125)">'+device+'</g><g transform="translate(137 176) rotate(27 -6 6) scale(-.125 .125)">'+inwardDevice+'</g></g>';
     }
     return '<g data-placement="both-collar-points"><g transform="translate(65 171) rotate(-19) scale(.15)">'+device+'</g><g transform="translate(125 171) rotate(19) scale(-.15 .15)">'+inwardDevice+'</g></g>';
   }
+  if (uniform === 'dress-white' && grade >= 7) {
+    return '<g data-placement="both-collar-points"><g transform="translate(76 168) scale(.12)">' + device + '</g><g transform="translate(105 168) scale(.12)">' + device + '</g></g>';
+  }
   if (['dress-white','dress-blue','crackerjack','jumper-blue'].includes(uniform)) {
     const white = uniform === 'dress-white' || uniform === 'crackerjack';
+    if (grade < 4) {
+      return apprentice ? '<g data-placement="left-sleeve" transform="translate(157 195) scale(.36)">' +
+        stripesFor(white ? '#244160' : '#e0e8ec',grade) + '</g>' : '';
+    }
     const metal = white ? '#253850' : '#e0e8ec';
     const chevron = white ? '#304460' : '#b33945';
     const arc = grade >= 7 ? '<path d="M7 25q8-8 16 0l-2 3q-6-5-12 0z" fill="'+chevron+'"/>' : '';
