@@ -1,5 +1,5 @@
 importScripts('./deployment-pdf.js');
-const cacheName = 'ls-rpg-v121-pages';
+const cacheName = 'ls-rpg-v121-pages-tailored-1';
 const publicationCache = 'ls-publications-v121';
 const assets = [
   "./",
@@ -26,6 +26,8 @@ const assets = [
   "./manifest.webmanifest",
   "./ooma-logo.jpg",
   "./publication-reader.mjs",
+  "./forms-index.json",
+  "./forms-study.mjs",
   "./sw.js",
   "./test-mode.js",
   "./test-suite.js",
@@ -48,6 +50,8 @@ const assets = [
   "./template-sailor-faces.png",
   "./nsu-template-portraits.png",
   "./sailor-portrait.js",
+  "./sailor-uniform-fabric.png",
+  "./sailor-cover-fabric.png",
   "./navy-cover.js",
   "./ls-rating-mark.svg",
   "./nwu-ace.svg",

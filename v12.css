@@ -285,3 +285,15 @@ body:has(#v7menu:not([hidden]))>h1{display:none!important}
 @media(prefers-reduced-motion:reduce){
   .academy-story-heading>img,.academy-milestone{animation:none}
 }
+
+.practice-sheet { position: relative; }
+.reader-paper .practice-sheet canvas { display: block; max-width: none; }
+.practice-entries { position: absolute; inset: 0; pointer-events: none; }
+.practice-entries input { position: absolute; pointer-events: auto; min-width: 0; padding: 0.1em; border: 1px solid #41678d; border-radius: 0; background: #fff7cb; color: #08172a; font-size: clamp(0.65rem, 1.3vw, 0.95rem); }
+
+/* Each uniform card uses the current sailor's portrait and rank preview. */
+.uniform-grid .uniform-thumb { background: #0a1b28; overflow: hidden; }
+.uniform-grid .uniform-thumb svg { width: 100%; height: 100%; display: block; }
+
+.creator-uniform-preview { margin: .65rem auto 0; max-width: 26rem; }
+.creator-uniform-preview svg { display: block; width: 100%; height: auto; border-radius: .45rem; }
