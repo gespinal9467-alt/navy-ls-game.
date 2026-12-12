@@ -30,6 +30,20 @@
 .watch-form { max-width: 42rem; }
 .watch-form label, .sailor-creator label { display: block; margin-top: .7rem; }
 .watch-form input, .watch-form select { display: block; width: 100%; box-sizing: border-box; }
+.mini-exam-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: .55em;
+  padding: .45em 0;
+  cursor: pointer;
+}
+.mini-exam-choice input[type="radio"] {
+  flex: 0 0 auto;
+  width: auto;
+  margin: .3em 0 0;
+  padding: 0;
+  accent-color: #efcd80;
+}
 .pub-downloads { padding: 0; list-style: none; }
 .pub-downloads li, .study-grade { margin-block: .7rem; }
 .pub-downloads a { display: inline-block; margin-top: .3rem; color: #ffe399; }

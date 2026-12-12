@@ -1382,12 +1382,12 @@ if (legacyDiagnostics) {
         el('legend',item.question,group);
         for (const [index,option] of item.options.entries()) {
           const label = el('label','',group);
-          label.style.display = 'block';
+          label.className = 'mini-exam-choice';
           const input = el('input','',label);
           input.type = 'radio';
           input.name = 'mini-exam-answer';
           input.checked = answers[current] === option;
-          label.append(document.createTextNode(String.fromCharCode(65+index)+'. '+option));
+          el('span',String.fromCharCode(65+index)+'. '+option,label);
           input.onchange = () => { answers[current] = option; };
         }
         if (current > 0) btn(screen,'Previous question',() => { current--; show(); });
