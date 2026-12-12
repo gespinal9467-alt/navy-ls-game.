@@ -967,7 +967,7 @@ if (legacyDiagnostics) {
     const p = open('Forms Training');
     el('p', 'Choose a form to learn when to use it, then open the publication page to practice with fictional entries.', p);
     const status = el('p', 'Loading form examples…', p);
-    const [{formExamples, formLessons} = {}, index] = await Promise.all([
+    const [{formExamples, formLessons, formWorksheets} = {}, index] = await Promise.all([
       import('./forms-study.mjs'), fetch('./forms-index.json').then(response => {
         if (!response.ok) throw Error('Forms index unavailable');
         return response.json();
@@ -1017,6 +1017,11 @@ if (legacyDiagnostics) {
         el('strong','How to practice',card);
         el('p',formLessons?.[id] || (guide ? 'Open a cited page, identify the document number and any required signatures or approvals, then practice with fictional details.' :
           'Open a cited page and look for the purpose, triggering event, and instructions. Some citations are text references and may point you to an example on another page.'),card);
+        if (formWorksheets?.[id]) {
+          const lesson = {id,guide,lesson:formLessons?.[id]};
+          btn(card,'Fill out ' + id,() => formWorksheet121(lesson,formWorksheets[id],
+            sources.find(source => source.entry.id === publication.value) || sources[0]));
+        }
         for (const {entry,page} of sources) {
           if (!publication.value || entry.id === publication.value) {
             btn(card, entry.title + ' · PDF page ' + page, () => source121(entry,page,{id,guide,lesson:formLessons?.[id]}));
@@ -1032,6 +1037,60 @@ if (legacyDiagnostics) {
     select.setAttribute('aria-label','Publication');
     for (const entry of catalog121) select.add(new Option(entry.title + (entry.pdf ? '' : ' · PDF import'),entry.id));
     btn(browse,'Browse publication pages',() => source121(catalog121.find(entry => entry.id === select.value),undefined,true));
+  }
+
+  function formWorksheet121(lesson, fields, source) {
+    const p = open('Fill out ' + lesson.id);
+    btn(p, 'Back to Forms Training', publicationForms121);
+    el('h3',lesson.guide[0],p);
+    el('p',lesson.guide[1],p);
+    el('p',lesson.lesson,p);
+    el('p','Use fictional details. This practice worksheet covers selected fields from the publication.',p);
+    btn(p,'Open publication example',() => source121(source.entry,source.page,lesson));
+    const form = el('form','',p);
+    form.className = 'watch-form';
+    const key = 'ls121-form-worksheet:' + lesson.id;
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(key)) || {}; } catch {}
+    const inputs = fields.map(([caption,type],index) => {
+      const label = el('label',caption,form);
+      const input = el('input','',label);
+      input.type = type === 'money' ? 'number' : type || 'text';
+      input.required = true;
+      if (input.type === 'number') {
+        input.min = '0';
+        input.step = type === 'money' ? '0.01' : '1';
+      } else input.maxLength = 160;
+      input.value = saved[index] || '';
+      return input;
+    });
+    const status = el('p','',form);
+    status.setAttribute('role','status');
+    const submit = el('button','Check worksheet',form);
+    submit.type = 'submit';
+    const saveDraft = () => {
+      try {
+        localStorage.setItem(key,JSON.stringify(Object.fromEntries(inputs.map((input,index)=>[index,input.value]))));
+        status.textContent = 'Draft saved on this device.';
+      } catch { status.textContent = 'This device could not save the draft.'; }
+    };
+    form.addEventListener('input',saveDraft);
+    form.onsubmit = event => {
+      event.preventDefault();
+      if (inputs.some(input=>!input.value.trim())) {
+        status.textContent = 'Complete each practice field.';
+        return;
+      }
+      if (lesson.id === 'DD 1155' && Math.round(inputs[4].valueAsNumber * inputs[5].valueAsNumber * 100) !== Math.round(inputs[6].valueAsNumber * 100)) {
+        status.textContent = 'Check the extended total. Multiply quantity by unit price.';
+        return;
+      }
+      if (lesson.id === 'DD 250' && inputs[4].valueAsNumber > inputs[3].valueAsNumber) {
+        status.textContent = 'Quantity accepted cannot exceed quantity inspected.';
+        return;
+      }
+      status.textContent = 'Worksheet complete. Compare your entries with the publication example.';
+    };
   }
 
   function source121(entry, page, fromForms = false) {
@@ -1782,8 +1841,12 @@ if (legacyDiagnostics) {
       /^ls121-form-page:[a-z0-9-]+:[a-f0-9]+:[1-9]\d*$/i.test(key);
   }
 
+  function worksheetKey121(key) {
+    return /^ls121-form-worksheet:(?:DD (?:1348-1A|1149|1155|250|200|1384)|SF (?:364|368))$/.test(key);
+  }
+
   function snapshot121() {
-    const keys = [...saveKeys121, ...Object.keys(localStorage).filter(publicationDraftKey121).sort()];
+    const keys = [...saveKeys121, ...Object.keys(localStorage).filter(key => publicationDraftKey121(key) || worksheetKey121(key)).sort()];
     return {schema:1, saves:Object.fromEntries(keys.map(key => [key, localStorage.getItem(key)]))};
   }
 
@@ -1792,10 +1855,14 @@ if (legacyDiagnostics) {
     const entries = Object.entries(backup.saves);
     if (JSON.stringify(backup).length > 4000000 || !entries.some(([,value]) => value !== null)) throw Error('Backup is empty or too large.');
     for (const [key, value] of entries) {
-      if ((!saveKeys121.includes(key) && !publicationDraftKey121(key)) || (value !== null && typeof value !== 'string')) throw Error('The backup contains an unsupported save entry.');
+      if ((!saveKeys121.includes(key) && !publicationDraftKey121(key) && !worksheetKey121(key)) || (value !== null && typeof value !== 'string')) throw Error('The backup contains an unsupported save entry.');
       if (value === null) continue;
       const data = JSON.parse(value);
       if (!data || typeof data !== 'object') throw Error('Invalid save data in ' + key);
+      if (worksheetKey121(key) && (Array.isArray(data) || Object.entries(data).some(([index,value]) =>
+        !/^[0-7]$/.test(index) || typeof value !== 'string' || value.length > 160))) {
+        throw Error('Invalid practice worksheet.');
+      }
       if (publicationDraftKey121(key) && (!Array.isArray(data) || data.some(item =>
         !item || typeof item.value !== 'string' || item.value.length > 160 ||
         ![item.x,item.y].every(value => Number.isFinite(value) && value >= 0 && value <= 98)))) {

@@ -131,3 +131,14 @@ for (const grade of ['E5','E6']) {
     topic:studyTopics[index % studyTopics.length], question:question[0], choices:question.slice(1)
   }));
 }
+
+export const formWorksheets = {
+  'DD 1348-1A': [['Document number'],['Stock or part number'],['Item description'],['Unit of issue'],['Quantity released','number'],['Quantity received','number'],['Receiving activity']],
+  'DD 1149': [['Requisition or document number'],['From activity'],['To activity'],['Item description'],['Unit of issue'],['Quantity','number'],['Released by'],['Received by']],
+  'DD 1155': [['Order number'],['Supplier'],['Delivery address'],['Line item'],['Quantity','number'],['Unit price','money'],['Extended total','money']],
+  'DD 250': [['Contract or order number'],['Shipment number'],['Item description'],['Quantity inspected','number'],['Quantity accepted','number'],['Acceptance remarks']],
+  'DD 200': [['Property identifier'],['Item description'],['Quantity affected','number'],['Date discovered','date'],['Circumstances'],['Supporting records']],
+  'DD 1384': [['Transportation control number'],['Origin'],['Destination'],['Shipment description'],['Piece count','number'],['Handling notes']],
+  'SF 364': [['Document number'],['Stock or part number'],['Quantity expected','number'],['Quantity received','number'],['Discrepancy description'],['Supporting records']],
+  'SF 368': [['Report control number'],['Stock or part number'],['Lot or serial number'],['Defect description'],['Quantity affected','number'],['Supporting evidence']]
+};
