@@ -305,3 +305,6 @@ body:has(#v7menu:not([hidden]))>h1{display:none!important}
 }
 .practice-entries input.mapped-practice-field:focus,
 .practice-entries input.mapped-practice-field:not(:placeholder-shown) { background: #e7f5ff; }
+
+.practice-entries textarea.mapped-practice-field { position:absolute; pointer-events:auto; padding:0 2px; margin:0; resize:none; min-height:0; box-sizing:border-box; font-size:clamp(.55rem,1vw,.88rem); color:#08182c; background:#e7f5ff66; border:1px solid #237ac1; }
+.practice-entries input.mapped-practice-field[type=checkbox] { margin:0; accent-color:#237ac1; }

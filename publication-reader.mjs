@@ -117,10 +117,11 @@ export async function readPublication(ui, entry, source, startPage) {
       entries.forEach((item, index) => {
         const number = item.field ? 0 : ++freeEntryNumber;
         if (!item.field) remove.add(new Option('Entry ' + number, String(index)));
-        const input = el('input', '', overlay);
-        input.setAttribute('aria-label', item.field || 'Practice entry ' + number);
+        const input = el(item.multiline ? 'textarea' : 'input', '', overlay);
+        input.setAttribute('aria-label', item.label || item.field || 'Practice entry ' + number);
         if (item.field) {
           input.className = 'mapped-practice-field';
+          if (item.checkbox) { input.type = 'checkbox'; input.checked = item.value === '1'; }
           input.placeholder = ' ';
           input.title = item.field;
           input.style.height = item.height + '%';
@@ -131,7 +132,7 @@ export async function readPublication(ui, entry, source, startPage) {
         input.maxLength = 160;
         input.style.width = (item.width ?? Math.min(100-item.x, Math.max(9, input.value.length * 1.5 + 3))) + '%';
         input.oninput = () => {
-          item.value = input.value;
+          item.value = item.checkbox ? (input.checked ? '1' : '') : input.value;
           input.style.width = (item.width ?? Math.min(100-item.x, Math.max(9, input.value.length * 1.5 + 3))) + '%';
           saveEntries();
         };
@@ -199,9 +200,22 @@ export async function readPublication(ui, entry, source, startPage) {
           const stored = JSON.parse(localStorage.getItem(practiceKey()));
           if (Array.isArray(stored)) entries = stored;
         } catch {}
-        if (onMappedPage()) {
+        let fields = onMappedPage() ? mappedFields : [];
+        if (ui.usePdfFields) {
+          const annotations = await page.getAnnotations();
+          if (disposed || generation !== revision) return;
+          fields = annotations.filter(item => item.subtype === 'Widget' && !item.readOnly &&
+            (item.fieldType === 'Tx' || item.checkBox)).map(item => {
+            const [left,top,right,bottom] = viewport.convertToViewportRectangle(item.rect);
+            return {field:item.fieldName,label:item.alternativeText || item.fieldName,
+              x:100*Math.min(left,right)/viewport.width,y:100*Math.min(top,bottom)/viewport.height,
+              width:100*Math.abs(right-left)/viewport.width,height:100*Math.abs(bottom-top)/viewport.height,
+              checkbox:Boolean(item.checkBox),multiline:Boolean(item.multiLine),value:''};
+          });
+        }
+        if (fields.length) {
           const saved = new Map(entries.filter(item=>item.field).map(item=>[item.field,item.value]));
-          entries = [...mappedFields.map(item=>({...item,value:saved.get(item.field) || ''})), ...entries.filter(item=>!item.field)];
+          entries = [...fields.map(item=>({...item,value:saved.get(item.field) || ''})), ...entries.filter(item=>!item.field)];
           feedback.textContent = 'Type in the outlined boxes on the original form.';
         }
         drawEntries();

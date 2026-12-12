@@ -1,5 +1,5 @@
 importScripts('./deployment-pdf.js');
-const cacheName = 'ls-rpg-v121-pages-forms-training-3';
+const cacheName = 'ls-rpg-v121-pages-forms-training-4';
 const publicationCache = 'ls-publications-v121';
 const assets = [
   "./",
@@ -28,6 +28,7 @@ const assets = [
   "./publication-reader.mjs",
   "./forms-index.json",
   "./forms-study.mjs",
+  "./dd1155-blank.pdf",
   "./sw.js",
   "./test-mode.js",
   "./test-suite.js",
