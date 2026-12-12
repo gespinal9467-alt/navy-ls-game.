@@ -963,6 +963,8 @@ if (legacyDiagnostics) {
   ];
   for (const entry of catalog121) entry.filename = entry.pdf || entry.id + '.pdf';
 
+  const blankDD1155 = {id:'dd1155-blank',title:'Blank DD Form 1155',pdf:'dd1155-blank.pdf'};
+
   async function publicationForms121() {
     const p = open('Forms Training');
     el('p', 'Choose a form to learn when to use it, then open the publication page to practice with fictional entries.', p);
@@ -1022,7 +1024,8 @@ if (legacyDiagnostics) {
         if (mapped) {
           const [publicationId,examplePage] = mapped;
           const original = catalog121.find(entry => entry.id === publicationId);
-          btn(card,'Fill out ' + id,() => source121(original,examplePage,lesson));
+          btn(card,'Fill out ' + id,() => id === 'DD 1155'
+            ? source121(blankDD1155,1,{...lesson,usePdfFields:true}) : source121(original,examplePage,lesson));
         } else if (sources[0]) {
           const source = sources.find(source => source.entry.id === publication.value) || sources[0];
           btn(card,'Practice on the PDF',() => source121(source.entry,source.page,lesson));
@@ -1067,7 +1070,7 @@ if (legacyDiagnostics) {
         const reader = await import('./publication-reader.mjs');
         if (!status.isConnected || p.hidden) return;
         // Keep the reader inside the game panel so navigation releases its worker.
-        await reader.readPublication({el, btn, panel:p, startPractice:Boolean(fromForms.id), mappedForm:fromForms.mapped}, entry, source, page);
+        await reader.readPublication({el, btn, panel:p, startPractice:Boolean(fromForms.id), mappedForm:fromForms.mapped, usePdfFields:fromForms.usePdfFields}, entry, source, page);
         if (status.textContent === 'Looking for the original PDF…') status.textContent = 'Original PDF reader';
       } catch (error) {
         status.textContent = 'Reader unavailable. ' + error.message;
@@ -1788,7 +1791,7 @@ if (legacyDiagnostics) {
   ];
 
   function publicationDraftKey121(key) {
-    return catalog121.some(entry => key.startsWith('ls121-form-page:' + entry.id + ':')) &&
+    return [...catalog121,blankDD1155].some(entry => key.startsWith('ls121-form-page:' + entry.id + ':')) &&
       /^ls121-form-page:[a-z0-9-]+:[a-f0-9]+:[1-9]\d*$/i.test(key);
   }
 
