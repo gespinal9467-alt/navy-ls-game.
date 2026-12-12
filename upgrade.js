@@ -964,18 +964,20 @@ if (legacyDiagnostics) {
   for (const entry of catalog121) entry.filename = entry.pdf || entry.id + '.pdf';
 
   async function publicationForms121() {
-    const p = open('Forms catalog');
-    btn(p, 'Back to Forms Training', forms74);
-    el('p', 'Find a form by number or purpose. Open a cited page to see the example and practice filling it in.', p);
+    const p = open('Forms Training');
+    el('p', 'Choose a form to learn when to use it, then open the publication page to practice with fictional entries.', p);
     const status = el('p', 'Loading form examples…', p);
-    const [{formExamples} = {}, index] = await Promise.all([
+    const [{formExamples, formLessons} = {}, index] = await Promise.all([
       import('./forms-study.mjs'), fetch('./forms-index.json').then(response => {
         if (!response.ok) throw Error('Forms index unavailable');
         return response.json();
       })
     ]).catch(() => []);
     if (!status.isConnected) return;
-    status.textContent = '';
+    if (!index) {
+      status.textContent = 'The publication form catalog could not load. Reopen Forms Training to retry.';
+      return;
+    }
     const byId = new Map();
     for (const entry of catalog121) {
       for (const [page, ids] of index?.[entry.pdf] || []) {
@@ -991,22 +993,38 @@ if (legacyDiagnostics) {
     }
     const search = el('input','',el('label','Find a form',p));
     search.type = 'search';
+    const publication = el('select','',el('label','Filter by publication',p));
+    publication.setAttribute('aria-label','Filter by publication');
+    publication.add(new Option('All publications',''));
+    for (const entry of catalog121.filter(entry => index[entry.pdf]?.length)) {
+      publication.add(new Option(entry.title,entry.id));
+    }
     const matches = el('div','',p);
     const sorted = [...byId].sort(([a],[b]) => a.localeCompare(b,undefined,{numeric:true}));
     function draw() {
       const query = search.value.toLowerCase().replace(/[^a-z0-9]/g,'');
       matches.replaceChildren();
-      const filtered = sorted.filter(([id]) => (id + (formExamples?.[id] || []).join(' ')).toLowerCase().replace(/[^a-z0-9]/g,'').includes(query));
+      const filtered = sorted.filter(([id,sources]) => (!publication.value || sources.some(source => source.entry.id === publication.value)) && (id + (formExamples?.[id] || []).join(' ')).toLowerCase().replace(/[^a-z0-9]/g,'').includes(query));
       status.textContent = filtered.length + ' form numbers found in publication text.';
       for (const [id,sources] of filtered) {
         const card = el('details','',matches);
         const guide = formExamples?.[id];
         el('summary', id + (guide ? ' · ' + guide[0] : ''), card);
-        el('p', guide?.[1] || 'Check the cited pages for the form’s purpose and the circumstances in which it is used.', card);
-        for (const {entry,page} of sources) btn(card, entry.title + ' · PDF page ' + page, () => source121(entry,page,true));
+        if (guide) {
+          el('strong','When to use it',card);
+          el('p',guide[1],card);
+        }
+        el('strong','How to practice',card);
+        el('p',formLessons?.[id] || (guide ? 'Open a cited page, identify the document number and any required signatures or approvals, then practice with fictional details.' :
+          'Open a cited page and look for the purpose, triggering event, and instructions. Some citations are text references and may point you to an example on another page.'),card);
+        for (const {entry,page} of sources) {
+          if (!publication.value || entry.id === publication.value) {
+            btn(card, entry.title + ' · PDF page ' + page, () => source121(entry,page,{id,guide,lesson:formLessons?.[id]}));
+          }
+        }
       }
     }
-    search.oninput = draw;
+    search.oninput = publication.onchange = draw;
     draw();
     const browse = el('details','',p);
     el('summary','Find a scanned form or import a publication',browse);
@@ -1018,8 +1036,14 @@ if (legacyDiagnostics) {
 
   function source121(entry, page, fromForms = false) {
     const p = open(entry.title);
-    if (fromForms) btn(p, 'Back to publication forms practice', publicationForms121);
-    btn(p, 'Back to publication library', library121);
+    if (fromForms) {
+      btn(p, 'Back to Forms Training', publicationForms121);
+      if (fromForms.id) {
+        el('h3',fromForms.id + (fromForms.guide ? ' · ' + fromForms.guide[0] : ''),p);
+        if (fromForms.guide) el('p',fromForms.guide[1],p);
+        if (fromForms.lesson) el('p',fromForms.lesson,p);
+      }
+    } else btn(p, 'Back to publication library', library121);
     if (entry.note) el('p',entry.note,p);
     if (entry.official) {
       const link = el('a', 'Open publisher source', p);
@@ -1033,7 +1057,7 @@ if (legacyDiagnostics) {
         const reader = await import('./publication-reader.mjs');
         if (!status.isConnected || p.hidden) return;
         // Keep the reader inside the game panel so navigation releases its worker.
-        await reader.readPublication({el, btn, panel:p}, entry, source, page);
+        await reader.readPublication({el, btn, panel:p, startPractice:Boolean(fromForms.id)}, entry, source, page);
         if (status.textContent === 'Looking for the original PDF…') status.textContent = 'Original PDF reader';
       } catch (error) {
         status.textContent = 'Reader unavailable. ' + error.message;
@@ -1446,7 +1470,12 @@ if (legacyDiagnostics) {
   library11 = library121;
   tiles[6].onclick = study121;
   [...grid.querySelectorAll('button')].forEach(tile => {
-    if (/advancement/i.test(tile.querySelector('strong')?.textContent || '')) tile.onclick = study121;
+    const label = tile.querySelector('strong')?.textContent || '';
+    if (/advancement/i.test(label)) tile.onclick = study121;
+    if (label === 'Forms training') {
+      tile.onclick = () => { taskReturn = null; publicationForms121(); };
+      tile.querySelector('small').textContent = 'Learn when and how to use Navy forms';
+    }
   });
 
   const newWatches121 = [

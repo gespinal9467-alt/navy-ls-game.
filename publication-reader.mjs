@@ -64,9 +64,9 @@ export async function readPublication(ui, entry, source, startPage) {
     let pageNumber = 1;
     let pageText = '';
     let displayedPage = 0;
-    let practicing = false;
+    let practicing = Boolean(ui.startPractice);
     const practice = el('fieldset', '', panel);
-    practice.hidden = true;
+    practice.hidden = !practicing;
     panel.insertBefore(practice, paper);
     el('legend', 'Form practice', practice);
     el('p', 'Use fictional data. Click a field on the page to place an entry, or set its position with the controls below. Entries save on this device.', practice);

@@ -22,6 +22,17 @@ export const formExamples = {
   'SF 1103': ['Government bill of lading', 'Use this historical example to see how carrier and shipment information supported a transportation record.']
 };
 
+export const formLessons = {
+  'DD 1348-1A':'Enter a fictional document number, item identifier, unit of issue, and quantity. Compare the quantity released with the quantity received before acknowledging receipt.',
+  'DD 1149':'Enter a fictional ship-from and ship-to activity, then list an item, its unit of issue, and quantity. Identify who releases and who acknowledges the shipment.',
+  'DD 1155':'Find the order number, delivery information, and line-item fields. Use a fictional order to compare the quantity and unit price to the extended total.',
+  'DD 250':'Use a fictional order and shipment number. Identify where the form records the quantity inspected and the evidence of acceptance.',
+  'DD 200':'Describe a fictional loss, identify the affected property, and record the known circumstances. Find where the investigation and approval are documented.',
+  'SF 364':'Use a fictional shipment that arrived short. Record what was ordered, what arrived, and the difference, then identify the supporting paperwork.',
+  'SF 368':'Describe a fictional product defect, record the affected item and lot if shown, and identify what evidence a reviewer needs.',
+  'DD 1384':'Trace a fictional shipment from origin to destination. Match the movement identifier and handling information to the source paperwork.'
+};
+
 export const studyTopics = [
  ['Financial Management','Appropriations',8],
  ['Financial Management','Financial Resource Management',8],
