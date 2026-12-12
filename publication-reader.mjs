@@ -84,6 +84,10 @@ export async function readPublication(ui, entry, source, startPage) {
     const practiceActions = [];
     const practiceKey = () => 'ls121-form-page:' + entry.id + ':' + pdf.fingerprints[0] + ':' + displayedPage;
     let entries = [];
+    const mappedFields = (ui.mappedForm?.[0] === entry.id ? ui.mappedForm[2] : []).map(([field,x,y,width,height]) => ({
+      field,x:x/3.7,y:y/4.79,width:width/3.7,height:height/4.79,value:''
+    }));
+    function onMappedPage() { return displayedPage === ui.mappedForm?.[1] && mappedFields.length > 0; }
     function saveEntries() {
       try {
         localStorage.setItem(practiceKey(), JSON.stringify(entries));
@@ -109,19 +113,26 @@ export async function readPublication(ui, entry, source, startPage) {
       overlay.hidden = !practicing;
       remove.replaceChildren();
       if (!practicing) return;
+      let freeEntryNumber = 0;
       entries.forEach((item, index) => {
-        const number = index + 1;
-        remove.add(new Option('Entry ' + number, String(index)));
+        const number = item.field ? 0 : ++freeEntryNumber;
+        if (!item.field) remove.add(new Option('Entry ' + number, String(index)));
         const input = el('input', '', overlay);
-        input.setAttribute('aria-label', 'Practice entry ' + number);
+        input.setAttribute('aria-label', item.field || 'Practice entry ' + number);
+        if (item.field) {
+          input.className = 'mapped-practice-field';
+          input.placeholder = ' ';
+          input.title = item.field;
+          input.style.height = item.height + '%';
+        }
         input.style.left = item.x + '%';
         input.style.top = item.y + '%';
         input.value = item.value;
         input.maxLength = 160;
-        input.style.width = Math.min(100-item.x, Math.max(9, input.value.length * 1.5 + 3)) + '%';
+        input.style.width = (item.width ?? Math.min(100-item.x, Math.max(9, input.value.length * 1.5 + 3))) + '%';
         input.oninput = () => {
           item.value = input.value;
-          input.style.width = Math.min(100-item.x, Math.max(9, input.value.length * 1.5 + 3)) + '%';
+          input.style.width = (item.width ?? Math.min(100-item.x, Math.max(9, input.value.length * 1.5 + 3))) + '%';
           saveEntries();
         };
       });
@@ -133,7 +144,7 @@ export async function readPublication(ui, entry, source, startPage) {
     });
     practiceActions.push(btn(practice, 'Add practice entry', () => addEntry(...coords.map(input => input.valueAsNumber))));
     practiceActions.push(btn(practice, 'Remove selected entry', () => {
-      if (!displayedPage || !entries.length) return;
+      if (!displayedPage || !remove.value) return;
       entries.splice(Number(remove.value), 1);
       saveEntries();
       drawEntries();
@@ -188,6 +199,11 @@ export async function readPublication(ui, entry, source, startPage) {
           const stored = JSON.parse(localStorage.getItem(practiceKey()));
           if (Array.isArray(stored)) entries = stored;
         } catch {}
+        if (onMappedPage()) {
+          const saved = new Map(entries.filter(item=>item.field).map(item=>[item.field,item.value]));
+          entries = [...mappedFields.map(item=>({...item,value:saved.get(item.field) || ''})), ...entries.filter(item=>!item.field)];
+          feedback.textContent = 'Type in the outlined boxes on the original form.';
+        }
         drawEntries();
         if (!pageText) status.textContent += ' · No searchable text on this page';
       } catch (error) {
