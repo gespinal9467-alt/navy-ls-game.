@@ -22,7 +22,7 @@ function arcade(){let p=open('Logistics training arcade');btn(p,'Inventory chall
 function challenge(title,generate){let p=open(title),[q,answer]=generate();el('p',q,p);let result=el('p','',p),choices=shuffle([answer,answer+1,answer+5,answer+10]);let buttons=choices.map(v=>btn(p,String(v),()=>{buttons.forEach(b=>b.disabled=true);result.textContent=v===answer?'Correct! +50 XP':'Correct answer: '+answer;if(v===answer){st.xp+=50;save();stats()}btn(p,'Next challenge',()=>challenge(title,generate));btn(p,'Training arcade',arcade)}));}
 function mini(){let p=open('Inventory challenge');let stock=20+Math.floor(Math.random()*70),used=1+Math.floor(Math.random()*15),received=1+Math.floor(Math.random()*15),correct=stock-used+received;el('p',`Your virtual storeroom starts with ${stock} items, issues ${used}, and receives ${received}. What is the expected balance?`,p);let result=el('p','',p);let buttons=shuffle([correct,correct+used,correct-received,correct+received]).filter((v,i,a)=>a.indexOf(v)===i);while(buttons.length<4)buttons.push(Math.max(...buttons)+1);let bs=buttons.map(v=>btn(p,String(v),()=>{bs.forEach(b=>b.disabled=true);result.textContent=v===correct?'Correct! +50 XP':`Expected balance: ${stock} − ${used} + ${received} = ${correct}`;if(v===correct){st.xp+=50;save();stats()}btn(p,'Next challenge',mini)}))}
 let examTimer;function examSetup(){clearInterval(examTimer);let p=open('Advancement exam simulator');let pub=el('select','',p);pub.add(new Option('All publications','-1'));PUBS.forEach((v,i)=>pub.add(new Option(v.name,i)));let chapter=el('select','',p);function fill(){chapter.replaceChildren(new Option('All sections','-1'));if(+pub.value>=0)PUBS[+pub.value].sections.forEach((v,i)=>chapter.add(new Option(v.title,i)))}pub.onchange=fill;fill();let count=el('select','',p);[25,50,100,175].forEach(n=>count.add(new Option(n+' questions',n)));let timing=el('select','',p);timing.add(new Option('Untimed','0'));timing.add(new Option('Timed • 60 seconds per question','60'));btn(p,'Start practice exam',()=>{let cards=shuffle(all.filter(v=>(+pub.value<0||v.p===+pub.value)&&(+chapter.value<0||v.c===+chapter.value)).slice()).slice(0,+count.value);if(!cards.length)return alert('No questions in this section');runExam(cards,+timing.value)});el('small','Practice only; generated distractors are not individually validated.',p)}
-function runExam(cards,seconds){let i=0,answers=[],deadline=Date.now()+cards.length*seconds*1000;function finish(){clearInterval(examTimer);let p=open('Exam results');let correct=answers.filter(a=>a.ok).length;el('h3',`${correct}/${cards.length} • ${Math.round(correct/cards.length*100)}%`,p);el('p',`${answers.length} answered; ${cards.length-answers.length} unanswered`,p);localStorage.setItem(examKey12(activeExamGrade),JSON.stringify({score:correct,total:cards.length,answers}));answers.forEach(a=>{el('p',a.v.a[0],p);el('small',(a.ok?'Correct: ':'Incorrect; correct answer: ')+a.v.a[1]+' • '+a.v.a[2]+' • '+a.v.pub+' • PDF page '+a.v.a[3],p)});btn(p,'New exam',advancementMenu)}function next(){clearInterval(examTimer);if(i>=cards.length)return finish();let p=open('Practice exam '+(i+1)+' / '+cards.length),v=cards[i];let clock=el('p','',p);if(seconds){let tick=()=>{if(panel.hidden||!clock.isConnected){clearInterval(examTimer);return}let left=Math.ceil((deadline-Date.now())/1000);if(left<=0)return finish();clock.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+' remaining'};examTimer=setInterval(tick,500);tick()}el('p',v.a[0],p);optionsFor(v).forEach(t=>btn(p,t,()=>{answers.push({v,ok:norm(t)===norm(v.a[1])});i++;next()}));btn(p,'End exam',finish)}next()}
+function runExam(cards,seconds,fullExam=false){const grade=activeExamGrade;let i=0,answers=[],deadline=Date.now()+cards.length*seconds*1000;function finish(){clearInterval(examTimer);let p=open('Exam results');let correct=answers.filter(a=>a.ok).length;el('h3',`${correct}/${cards.length} • ${Math.round(correct/cards.length*100)}%`,p);el('p',`${answers.length} answered; ${cards.length-answers.length} unanswered`,p);const result={score:correct,total:cards.length,answers};localStorage.setItem(examKey12(grade),JSON.stringify(result));if(fullExam){const full={...result,unanswered:cards.slice(answers.length)};return saveFullExam121(grade,full)}answers.forEach(a=>{el('p',a.v.a[0],p);el('small',(a.ok?'Correct: ':'Incorrect; correct answer: ')+a.v.a[1]+' • '+a.v.a[2]+' • '+a.v.pub+' • PDF page '+a.v.a[3],p)});btn(p,'New exam',advancementMenu)}function next(){clearInterval(examTimer);if(i>=cards.length)return finish();let p=open('Practice exam '+(i+1)+' / '+cards.length),v=cards[i];let clock=el('p','',p);if(seconds){let tick=()=>{if(panel.hidden||!clock.isConnected){clearInterval(examTimer);return}let left=Math.ceil((deadline-Date.now())/1000);if(left<=0)return finish();clock.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+' remaining'};examTimer=setInterval(tick,500);tick()}el('p',v.a[0],p);optionsFor(v).forEach((t,index)=>btn(p,String.fromCharCode(65+index)+'. '+t,()=>{answers.push({v,ok:norm(t)===norm(v.a[1])});i++;next()}));btn(p,'End exam',finish)}next()}
 refresh();$('setup').hidden=true;
 const extraStyle=el('style','',document.head);extraStyle.textContent=`.training74{background:#e8edf2;color:#172331;padding:12px;border:2px solid #8b9baa;border-radius:5px}.training74 button{background:#d8e1eb;color:#172331;border:1px solid #8395a7;border-radius:3px}.training74 input,.training74 select{background:white;color:#172331;border:1px solid #8799aa}.training74 table{width:100%;border-collapse:collapse;font-size:13px}.training74 td,.training74 th{border:1px solid #9aa8b5;padding:7px;text-align:left}.training74 img{max-width:100%}.mission74{border:1px solid #c9a45e;border-radius:12px;padding:14px;margin:12px 0}.mission74 img{width:100%;max-height:180px;object-fit:cover;border-radius:8px}`;
 let journal=[];try{journal=JSON.parse(localStorage.getItem('ls74-journal')||'[]')}catch{};let records=[{id:'TRN-001',item:'Office filter',status:'Pending review'},{id:'TRN-002',item:'Training gasket',status:'Received'}];try{records=JSON.parse(localStorage.getItem('ls74-records')||'null')||records}catch{};let imported=[];let taskReturn=null;function reward(n,label){st.xp+=n;save();stats();journal.push({label,date:new Date().toISOString()});localStorage.setItem('ls74-journal',JSON.stringify(journal));announceCareerMilestone(label)}function download74(name,data){let a=document.createElement('a');let u=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),10000)}
@@ -42,7 +42,7 @@ let tiles=[...grid.children];tiles[0].onclick=story74;tiles[3].onclick=story74;t
 const bib8=[['COMNAVAIRFORINST 4440.2E',/4440\.2E/,['Chapter 1','Chapter 2','Chapter 4','Chapter 5','Chapter 6','Chapter 8','Chapter 10','Chapter 12','Appendix Q']],['NAMP 4790.2E',/4790\.2E/,['Chapter 5','Chapter 6']],['Surface Forces 4400.1C',/4400\.1C/,['Chapter 1','Chapter 5','Chapter 6','Chapter 7']],['NAVEDTRA 15004E',/15004E/,['Full reference']],['P-485 Volume I (BIB Rev 8; installed Rev 9)',/P-485 Vol I • Rev 9/,Array.from({length:9},(_,i)=>'Chapter '+(i+1))],['P-485 Volume II (BIB Rev 8; installed Rev 9)',/P-485 Vol II • Rev 9/,[1,2,4,5,7,8,9,18,30].map(i=>'Appendix '+i).concat('Glossary')],['NAVSUP P-488',/P-488/,['Cover']],['NAVSUPINST 4200.99D',/4200\.99D/,['Full reference']],['OPNAVINST 5100.19F',/5100\.19F/,['Chapter C11']]];
 const topics8=[['Financial Management','Appropriations','Financial Resource Management','OPTAR Records, Logs & Files'],['Inventory Management','Inventory Procedures','Material Expenditures','Stock Record Management'],['Material Management','Material Handling & Shipment','Material Receipt Procedures','Material Stowage'],['Material Procurement','Configuration Management','Material Identification','Material Procurement Procedures','Requisition File Maintenance'],['Supply Organization, Admin & Reports','Navy Supply System','Supply Administration','Supply Correspondence & Publications']];
 function select8(p,values){let s=el('select','',p);values.forEach((v,i)=>s.add(new Option(v,i)));return s}
-function exam8(){let p=open('March 2027 • LS2 Advancement');el('p','October 2026 BIB • select a reference or occupational focus. Existing question bank is not independently validated.',p);let topic=select8(p,['All topics',...topics8.flatMap(g=>g.slice(1))]);let b=select8(p,bib8.map(x=>x[0])),s=el('select','',p),msg=el('p','',p);function fill(){s.replaceChildren(...bib8[+b.value][2].map((x,i)=>new Option(x,i)));msg.textContent=PUBS.some(x=>bib8[+b.value][1].test(x.name))?'Text/card pack available; section boundaries inherited.':'Reference pack missing; import authorized material in Study mode.'}b.onchange=fill;fill();function pool(){let entry=bib8[+b.value],i=PUBS.findIndex(x=>entry[1].test(x.name)),section=entry[2][+s.value];return all.filter(x=>x.p===i&&(section==='Full reference'||PUBS[i].sections[x.c].title.match(new RegExp('^'+section+'(?:\\s|$)'))))}btn(p,'175-question mixed exam • 3 hours',()=>{let cards=shuffle(all.slice()).slice(0,175);runExam(cards,10800/cards.length)});btn(p,'Previous exam review',()=>{let r=JSON.parse(localStorage.getItem('ls10-exam')||'null');let q=open('Previous exam review');if(!r)return el('p','No completed exam yet.',q);el('h3',r.score+' / '+r.total,q);r.answers.forEach(a=>{el('p',(a.ok?'Correct: ':'Incorrect: ')+a.v.a[0],q);el('small',a.v.a[1]+' • '+a.v.a[2]+' • '+a.v.pub+' • PDF page '+a.v.a[3],q)})});btn(p,'Practice selected section',()=>{let cards=pool();if(+topic.value){let words=topic.options[topic.selectedIndex].text.toLowerCase().split(/[^a-z]+/).filter(x=>x.length>4);cards=cards.filter(x=>words.some(w=>x.a.slice(0,3).join(' ').toLowerCase().includes(w)))}if(!cards.length)return msg.textContent='No matching cards. Try another section or all topics. Topic matching is keyword-based, not verified.';runExam(shuffle(cards.slice()).slice(0,25),90)});btn(p,'Read / listen to publication text',()=>{audio74();let i=PUBS.findIndex(x=>bib8[+b.value][1].test(x.name));if(i>=0){let selects=panel.querySelectorAll('select');selects[0].value=i;selects[0].onchange();let section=bib8[+b.value][2][+s.value];let j=PUBS[i].sections.findIndex(x=>x.title.match(new RegExp('^'+section+'(?:\\s|$)')));selects[1].value=j;selects[1].onchange()}});btn(p,'Original PDF library',pdf8);topics8.forEach(g=>{el('h3',g[0],p);el('p',g.slice(1).join(' • '),p)})}
+function exam8(){let p=open('March 2027 • LS2 Advancement');el('p','October 2026 BIB • select a reference or occupational focus. Existing question bank is not independently validated.',p);let topic=select8(p,['All topics',...topics8.flatMap(g=>g.slice(1))]);let b=select8(p,bib8.map(x=>x[0])),s=el('select','',p),msg=el('p','',p);function fill(){s.replaceChildren(...bib8[+b.value][2].map((x,i)=>new Option(x,i)));msg.textContent=PUBS.some(x=>bib8[+b.value][1].test(x.name))?'Text/card pack available; section boundaries inherited.':'Reference pack missing; import authorized material in Study mode.'}b.onchange=fill;fill();function pool(){let entry=bib8[+b.value],i=PUBS.findIndex(x=>entry[1].test(x.name)),section=entry[2][+s.value];return all.filter(x=>x.p===i&&(section==='Full reference'||PUBS[i].sections[x.c].title.match(new RegExp('^'+section+'(?:\\s|$)'))))}btn(p,'175-question mixed exam • 3 hours',()=>{let cards=buildLS2FullExam121();if(!cards.length){msg.textContent='The full exam requires more questions in the five LS2 topics.';return}runExam(cards,10800/cards.length,true)});btn(p,'Previous exam review',()=>{let r=JSON.parse(localStorage.getItem('ls10-exam')||'null');let q=open('Previous exam review');if(!r)return el('p','No completed exam yet.',q);el('h3',r.score+' / '+r.total,q);r.answers.forEach(a=>{el('p',(a.ok?'Correct: ':'Incorrect: ')+a.v.a[0],q);el('small',a.v.a[1]+' • '+a.v.a[2]+' • '+a.v.pub+' • PDF page '+a.v.a[3],q)})});btn(p,'Practice selected section',()=>{let cards=pool();if(+topic.value){let words=topic.options[topic.selectedIndex].text.toLowerCase().split(/[^a-z]+/).filter(x=>x.length>4);cards=cards.filter(x=>words.some(w=>x.a.slice(0,3).join(' ').toLowerCase().includes(w)))}if(!cards.length)return msg.textContent='No matching cards. Try another section or all topics. Topic matching is keyword-based, not verified.';runExam(shuffle(cards.slice()).slice(0,25),90)});btn(p,'Read / listen to publication text',()=>{audio74();let i=PUBS.findIndex(x=>bib8[+b.value][1].test(x.name));if(i>=0){let selects=panel.querySelectorAll('select');selects[0].value=i;selects[0].onchange();let section=bib8[+b.value][2][+s.value];let j=PUBS[i].sections.findIndex(x=>x.title.match(new RegExp('^'+section+'(?:\\s|$)')));selects[1].value=j;selects[1].onchange()}});btn(p,'Original PDF library',pdf8);topics8.forEach(g=>{el('h3',g[0],p);el('p',g.slice(1).join(' • '),p)})}
 function pdf8(){let p=open('Original publication PDFs • local library'),b=select8(p,bib8.map(x=>x[0])),f=el('input','',p);f.type='file';f.accept='application/pdf,.pdf';let msg=el('p','Import only authorized PDFs. Stored on this device, not uploaded.',p);f.onchange=async()=>{try{let file=f.files[0];if(!file||!file.name.toLowerCase().endsWith('.pdf'))throw Error('Choose a PDF');await putLocal({name:'v8pdf-'+b.value,file});msg.textContent='Saved locally: '+file.name}catch(e){msg.textContent=e.message}};btn(p,'Download bundled PDF for offline use',async()=>{let path={0:'4440.2E.pdf',2:'4400.1C.pdf'}[b.value];if(!path)return msg.textContent='No bundled PDF for this reference.';try{let r=await fetch(path);if(!r.ok)throw Error('Download failed');let file=await r.blob();await putLocal({name:'v8pdf-'+b.value,file});let a=el('a','Save PDF to Files',p);a.href=URL.createObjectURL(file);a.download=path;msg.textContent='Saved in local library. Tap link to save a separate copy.'}catch(e){msg.textContent=e.message}});btn(p,'Open saved PDF',async()=>{let x=await getLocal('v8pdf-'+b.value);let bundled={0:'4440.2E.pdf',2:'4400.1C.pdf'}[b.value];if(!x&&!bundled)return msg.textContent='No PDF imported for this reference.';let u=x?URL.createObjectURL(x.file):bundled,a=el('a','Open original PDF in browser',p);a.href=u;a.target='_blank';a.rel='noopener';let frame=el('iframe','',p);frame.src=u;frame.style.cssText='width:100%;height:70vh;background:white';msg.textContent='If inline viewing is limited on iPhone, use the browser link.'})}
 let ws8;try{ws8=JSON.parse(localStorage.getItem('ls8-work')||'null')}catch{};ws8 ||= {rows:records.map((r,i)=>({...r,niin:'TRAIN-'+(i+1),qty:1,priority:'Routine',notes:'',due:'',report:'',form:{}})),log:[],day:1};function persist8(){localStorage.setItem('ls8-work',JSON.stringify(ws8))}function log8(t){ws8.log.unshift({time:new Date().toISOString(),text:t});persist8()}
 function workstation8(tab='OOMA',id){let p=open('Virtual Supply Workstation'),w=el('div','',p);w.className='training74';el('small','TRAINING ONLY • fictional data and workflows • Watch '+ws8.day,w);let nav8=el('div','',w);['OOMA','AMSRR','Forms','History'].forEach(t=>btn(nav8,t,()=>workstation8(t,id)));btn(nav8,'Publication library',pdf8);if(tab==='Forms')btn(w,'Practice forms from publications',publicationForms121);if(tab==='History'){ws8.log.forEach(x=>el('p',x.time+' • '+x.text,w));return}let rows=ws8.rows.filter(r=>tab!=='AMSRR'||r.inReport);let search=el('input','',w);search.placeholder='Search document / material / NIIN';let list=el('div','',w);function draw(){list.replaceChildren();rows.filter(r=>[r.id,r.item,r.niin].join(' ').toLowerCase().includes(search.value.toLowerCase())).forEach(r=>btn(list,`${r.id} | ${r.item} | ${r.status}`,()=>workstation8(tab,r.id)))}search.oninput=draw;draw();if(tab==='OOMA'){btn(w,'New training requirement',()=>{let r={id:'TRN-'+String(Date.now()),item:'Training material',niin:'TRAIN',qty:1,priority:'Routine',status:'Pending review',notes:'',due:'',form:{}};ws8.rows.push(r);log8('Created '+r.id);workstation8(tab,r.id)});btn(w,'Transfer register to AMSRR',()=>{ws8.rows.forEach(r=>r.inReport=true);log8('Transferred register to AMSRR');workstation8('AMSRR',id)});btn(w,'Export training JSON',()=>download74('ooma-v8-training.json',{type:'LS8-FICTIONAL',records:ws8.rows}))}if(tab==='AMSRR'){let f=el('input','',w);f.type='file';f.accept='.json';f.onchange=async()=>{try{let v=JSON.parse(await f.files[0].text());if(v.type!=='LS8-FICTIONAL'||!Array.isArray(v.records)||v.records.length>500||!v.records.every(r=>typeof r.id==='string'&&/^TRN-\d+$/.test(r.id)&&typeof r.item==='string'))throw Error('Invalid training file');v.records.forEach(r=>{let old=ws8.rows.find(x=>x.id===r.id);if(old)old.inReport=true;else ws8.rows.push({...r,inReport:true})});log8('Imported report');workstation8(tab)}catch(e){alert(e.message)}};btn(w,'Export report',()=>download74('amsrr-v8-training.json',{type:'LS8-FICTIONAL',records:rows}));btn(w,'Advance watch',()=>{ws8.day++;log8('Watch advanced; outstanding records retained');workstation8(tab)})}let r=rows.find(x=>x.id===id)||(tab==='Forms'?rows[0]:undefined);if(!r){if(tab==='Forms'){el('p','Create a training requirement in OOMA to start a form.',w);btn(w,'Open OOMA',()=>workstation8('OOMA'))}return}el('h3',r.id,w);function field8(label,key,type='text',obj=r){el('label',label,w);let x=el('input','',w);x.type=type;x.value=obj[key]??'';x.oninput=()=>{obj[key]=x.value;persist8()};return x}if(tab==='Forms'){renderTrainingForm(w,r)}else{field8('Material','item');field8('Training NIIN','niin');field8('Quantity','qty','number');field8('Priority (training)','priority');field8('Estimated delivery','due','date');field8('Follow-up notes','notes');let status=select8(w,['Pending review','Reviewed','Ordered','Shipped','Received','Reconciled']);let k=['Pending review','Reviewed','Ordered','Shipped','Received','Reconciled'].indexOf(r.status);status.selectedIndex=Math.max(0,k);status.onchange=()=>{r.status=status.options[status.selectedIndex].text;log8(id+' status: '+r.status)};btn(w,'Save record / audit entry',()=>{log8('Updated '+id);alert('Saved locally')});btn(w,'Open associated form',()=>workstation8('Forms',id))}if(taskReturn)btn(w,'Return to mission debrief',()=>{let f=taskReturn;taskReturn=null;f()})}
@@ -126,7 +126,7 @@ ooma74=()=>workstation8('OOMA');amsrr74=()=>workstation8('AMSRR');forms74=()=>wo
 
 let activeExamGrade='E5';
 function advancementMenu(){let p=open('Advancement exam center');btn(p,'LS2 • E-5',()=>{activeExamGrade='E5';exam8()});btn(p,'LS1 • E-6',()=>{activeExamGrade='E6';exam6()});}
-function exam6(){let p=open('LS1 • E-6 advancement');el('p','Study by reference. Starter bank; bibliography coverage and generated cards are not independently verified.',p);let refs=[...bib8,['DON SAP Guide',/DON SAP/,['Full reference']],['NAVSUPWSSINST 4441.15L',/4441\.15L/,['Full reference']]];let b=select8(p,['All available LS references',...refs.map(x=>x[0])]);let c=el('select','',p);function fill(){c.replaceChildren(new Option('All available sections','-1'));let r=refs[+b.value-1];if(r){let i=PUBS.findIndex(x=>r[1].test(x.name));if(i>=0)PUBS[i].sections.forEach((v,j)=>c.add(new Option(v.title,j)))}}b.onchange=fill;fill();let msg=el('p','',p);function pool6(){let r=refs[+b.value-1];return all.filter(x=>(r?r[1].test(PUBS[x.p].name):refs.some(y=>y[1].test(PUBS[x.p].name)))&&(+c.value<0||x.c===+c.value))}function launch(n,t){let cards=shuffle(pool6().slice()).slice(0,n);if(!cards.length)return msg.textContent='No cards available for this selection.';runExam(cards,t/cards.length)}btn(p,'Mixed practice • up to 175 questions • 3 hours',()=>launch(175,10800));btn(p,'Selected reference practice • up to 25 questions',()=>launch(25,2250));btn(p,'Previous E-6 exam review',()=>{let r=JSON.parse(localStorage.getItem('ls10-exam-E6')||'null'),q=open('E-6 exam review');if(!r)return el('p','No completed E-6 exam yet.',q);el('h3',r.score+' / '+r.total,q);r.answers.forEach(a=>{el('p',(a.ok?'Correct: ':'Incorrect: ')+a.v.a[0],q);el('small',a.v.a[1]+' • '+a.v.pub+' • source page '+a.v.a[3],q)})});for(let [name,path] of [['LS / LSS course · original PDF','15004C.pdf']]){let a=el('a',name,p);a.href=path;a.download=path;el('p','',p)}btn(p,'Read / listen to publications',audio74);}
+function exam6(){let p=open('LS1 • E-6 advancement');el('p','Study by reference. Starter bank; bibliography coverage and generated cards are not independently verified.',p);let refs=[...bib8,['DON SAP Guide',/DON SAP/,['Full reference']],['NAVSUPWSSINST 4441.15L',/4441\.15L/,['Full reference']]];let b=select8(p,['All available LS references',...refs.map(x=>x[0])]);let c=el('select','',p);function fill(){c.replaceChildren(new Option('All available sections','-1'));let r=refs[+b.value-1];if(r){let i=PUBS.findIndex(x=>r[1].test(x.name));if(i>=0)PUBS[i].sections.forEach((v,j)=>c.add(new Option(v.title,j)))}}b.onchange=fill;fill();let msg=el('p','',p);function pool6(){let r=refs[+b.value-1];return all.filter(x=>(r?r[1].test(PUBS[x.p].name):refs.some(y=>y[1].test(PUBS[x.p].name)))&&(+c.value<0||x.c===+c.value))}function launch(n,t){let cards=shuffle(pool6().slice()).slice(0,n);if(!cards.length)return msg.textContent='No cards available for this selection.';runExam(cards,t/cards.length,n===175)}btn(p,'Mixed practice • up to 175 questions • 3 hours',()=>launch(175,10800));btn(p,'Selected reference practice • up to 25 questions',()=>launch(25,2250));btn(p,'Previous E-6 exam review',()=>{let r=JSON.parse(localStorage.getItem('ls10-exam-E6')||'null'),q=open('E-6 exam review');if(!r)return el('p','No completed E-6 exam yet.',q);el('h3',r.score+' / '+r.total,q);r.answers.forEach(a=>{el('p',(a.ok?'Correct: ':'Incorrect: ')+a.v.a[0],q);el('small',a.v.a[1]+' • '+a.v.pub+' • source page '+a.v.a[3],q)})});for(let [name,path] of [['LS / LSS course · original PDF','15004C.pdf']]){let a=el('a',name,p);a.href=path;a.download=path;el('p','',p)}btn(p,'Read / listen to publications',audio74);}
 
 // V11 career and reference expansion
 const e6refs=[['SOM',/4440\.2E/, 'Chapter 2,3,8,11; Appendix D'],['NAMP',/4790\.2E/,'Chapter 3,5,6,16'],['Surface supply',/4400\.1C/,'Chapter 5,7,8; Appendix D,H'],['DON SAP',/DON SAP/,'Full reference'],['LS NAVEDTRA',/15004E/,'Full reference'],['P-485 II',/P-485 Vol II/,'Appendix 1,2,4,7,8,9,10,11,18,30; Glossary'],['P-485 I (BIB Rev 8; available Rev 9)',/P-485 Vol I.*Rev 9/,'Chapter 1,2,3,4,5,6,7,8,9'],['P-488',/P-488/,'Chapter 1,2,5; Appendix A'],['GPC',/4200\.99D/,'Full reference'],['AVCAL',/4441\.15L/,'Full reference'],['Safety',/5100\.19F/,'Chapter B3']];
@@ -1380,14 +1380,14 @@ if (legacyDiagnostics) {
         el('small',item.topic[0] + ' · ' + item.topic[1],screen);
         const group = el('fieldset','',screen);
         el('legend',item.question,group);
-        for (const option of item.options) {
+        for (const [index,option] of item.options.entries()) {
           const label = el('label','',group);
           label.style.display = 'block';
           const input = el('input','',label);
           input.type = 'radio';
           input.name = 'mini-exam-answer';
           input.checked = answers[current] === option;
-          label.append(document.createTextNode(option));
+          label.append(document.createTextNode(String.fromCharCode(65+index)+'. '+option));
           input.onchange = () => { answers[current] = option; };
         }
         if (current > 0) btn(screen,'Previous question',() => { current--; show(); });
@@ -1437,6 +1437,7 @@ if (legacyDiagnostics) {
         activeExamGrade = grade;
         runExam(questionSet121(grade), 90);
       });
+      if (grade !== 'E4') btn(row, 'Latest full exam results', () => fullExamResults121(grade));
       if (grade !== 'E4') btn(row, '30-question mini exam', () => miniExam121(grade));
       if (grade !== 'E4') btn(row, 'Bibliography practice', () => {
         activeExamGrade = grade;
@@ -1444,6 +1445,174 @@ if (legacyDiagnostics) {
       });
       btn(row, 'Review missed questions', () => review12(grade));
     }
+  }
+
+  const lsExamTopics121 = [
+    ['Supply Organization, Admin & Reports',26,[0]],
+    ['Financial Management',40,[8,9]],
+    ['Material Procurement',40,[1,2]],
+    ['Material Management',33,[3,4,6,7]],
+    ['Inventory Management',36,[5]]
+  ];
+
+  function lsExamTopic121(card) {
+    if (card.p === 0) return lsExamTopics121.find(([,,sections])=>sections.includes(card.c))?.[0];
+    const title=PUBS[card.p]?.sections[card.c]?.title || '';
+    if (/financ|disburs|fund code|purchase card/i.test(title)) return lsExamTopics121[1][0];
+    if (/inventory|stock record|stock control/i.test(title)) return lsExamTopics121[4][0];
+    if (/procurement|identification|requisition|acquisition|MILSTRIP/i.test(title)) return lsExamTopics121[2][0];
+    if (/materi[ae]l|receipt|stowage|shipment|transport|repairable|packaging/i.test(title)) return lsExamTopics121[3][0];
+    if (/organiz|admin|report|training|publication/i.test(title)) return lsExamTopics121[0][0];
+    return 'Other exam references';
+  }
+
+  function buildLS2FullExam121() {
+    const pools=lsExamTopics121.map(([,target,sections])=>{
+      const seen=new Set();
+      return shuffle(all.filter(card=>card.p===0&&sections.includes(card.c))).filter(card=>{
+        const question=card.a[0];
+        if(seen.has(question))return false;
+        seen.add(question);
+        return true;
+      }).slice(0,target);
+    });
+    return pools.some((pool,i)=>pool.length!==lsExamTopics121[i][1]) ? [] : shuffle(pools.flat());
+  }
+
+  function fullExamKey121(grade) { return 'ls121-full-exam-' + grade; }
+  function saveFullExam121(grade,data) {
+    const previous=JSON.parse(localStorage.getItem(fullExamKey121(grade))||'null');
+    const prior=previous?.history || (previous ? [{score:previous.score,total:previous.total}] : []);
+    const history=[{score:data.score,total:data.total},...prior].slice(0,30);
+    const saved={...data,history,edition:grade==='E5'?'ls2-profile-v1':'ls1-mixed-v1'};
+    localStorage.setItem(fullExamKey121(grade),JSON.stringify(saved));
+    return fullExamResults121(grade,saved);
+  }
+
+  function fullExamResults121(grade, result) {
+    const p = open(grade.replace('E','E-') + ' Full Exam Results');
+    btn(p,'Back to Advancement',study121);
+    const data = result || JSON.parse(localStorage.getItem(fullExamKey121(grade)) || 'null');
+    if (!data) return el('p','Complete a full exam to see your results here.',p);
+    const unanswered = data.total - data.answers.length;
+    const missed = data.answers.filter(answer=>!answer.ok);
+    const sheet = el('section','',p);
+    sheet.className = 'exam-profile-sheet';
+    el('h3','LS ACADEMY RPG',sheet);
+    el('p','ADVANCEMENT PRACTICE EXAM PROFILE',sheet).className = 'exam-profile-title';
+    const identity = el('p','Practice profile · '+grade.replace('E','E-')+' · '+data.total+' questions',sheet);
+    identity.className = 'exam-profile-meta';
+    const overview = el('section','',sheet);
+    overview.className = 'exam-report-overview';
+    for (const [label,value] of [['Score',Math.round(data.score/data.total*100)+'%'],['Correct',data.score+' / '+data.total],['Incorrect',missed.length],['Unanswered',unanswered]]) {
+      const tile=el('div','',overview); el('strong',value,tile); el('span',label,tile);
+    }
+    el('h4','EXAMINATION SCORE BREAKDOWN BY SECTION',sheet);
+    const groups=new Map();
+    function record(card,outcome) {
+      const id=lsExamTopic121(card);
+      let group=groups.get(id);
+      if(!group){group={topic:id,correct:0,incorrect:0,unanswered:0};groups.set(id,group);}
+      group[outcome]++;
+    }
+    data.answers.forEach(({v,ok})=>record(v,ok?'correct':'incorrect'));
+    (data.unanswered || []).forEach(card=>record(card,'unanswered'));
+    const sorted=[...groups.values()];
+    const topicOrder=[...lsExamTopics121.map(([topic])=>topic),'Other exam references'];
+    sorted.sort((a,b)=>topicOrder.indexOf(a.topic)-topicOrder.indexOf(b.topic));
+    const comparable=(data.history || []).filter(attempt=>attempt.total===data.total);
+    const rank=comparable.filter(attempt=>attempt.score>data.score).length+1;
+    el('p',comparable.length ? 'Personal practice rank · '+rank+' of '+comparable.length+' attempts' :
+      'Personal practice rank · No prior attempts recorded',sheet).className='exam-profile-meta';
+    const body=el('div','',sheet);
+    body.className='exam-profile-body';
+    const scroll=el('div','',body);
+    scroll.className='exam-profile-table-wrap';
+    const table=el('table','',scroll);
+    const headers=el('tr','',el('thead','',table));
+    for(const label of ['No.','Topic','Questions','Correct','Wrong','Blank','Score']) {
+      el('th',label,headers).scope='col';
+    }
+    const rows=el('tbody','',table);
+    sorted.forEach(({topic,correct,incorrect,unanswered:skipped},index)=>{
+      const total=correct+incorrect+skipped;
+      const row=el('tr','',rows);
+      el('td',index+1,row);
+      el('th',topic,row).scope='row';
+      for(const value of [total,correct,incorrect,skipped,Math.round(correct/total*100)+'%']) el('td',value,row);
+    });
+    const focus=el('aside','',body);
+    el('h4','STUDY PRIORITIES',focus);
+    const weak=sorted.filter(group=>group.incorrect>0).sort((a,b)=>
+      a.correct/(a.correct+a.incorrect)-b.correct/(b.correct+b.incorrect) || b.incorrect-a.incorrect).slice(0,3);
+    if(weak.length){
+      const priorities=el('ol','',focus);
+      for(const {topic,correct,incorrect} of weak) {
+        el('li',topic+' ('+Math.round(correct/(correct+incorrect)*100)+'% of answered correct)',priorities);
+      }
+    } else el('p',unanswered?'Answer more questions to identify topics to review.':'No incorrect answers in this attempt.',focus);
+    el('p','Study priorities use accuracy on answered questions. Blank counts are shown separately.',focus);
+    el('p','Practice results use your answers from this attempt. Official advancement status and candidate percentiles require Navy exam data.',sheet).className='exam-profile-note';
+    peerExamRanking121(sheet,grade,data);
+    const details=el('details','',p);
+    el('summary','Review incorrect answers ('+missed.length+')',details);
+    for(const {v} of missed){
+      const question=el('article','',details);
+      el('h4',v.a[0],question);el('p','Correct answer · '+v.a[1],question);
+      if(v.a[2])el('p',v.a[2],question);
+      const entry=catalog121.find(item=>item.index===v.p);
+      const page=Number(v.a[3]);
+      if(entry?.pdf&&Number.isInteger(page)&&page>0)btn(question,'Open PDF page '+page,()=>source121(entry,page));
+    }
+  }
+
+  function peerExamRanking121(sheet,grade,data) {
+    const area=el('section','',sheet);
+    area.className='exam-peer-rank';
+    el('h4','GAME PRACTICE RANKING',area);
+    const status=el('p','',area);
+    status.setAttribute('role','status');
+    if(data.total!==175 || !data.edition) {
+      status.textContent='Complete a current 175-question full exam to join the practice ranking.';
+      return;
+    }
+    const config=window.lsAcademyCloud || {};
+    let server;
+    try { server=new URL(config.url); } catch {}
+    if(server?.protocol!=='https:' || !/^sb_publishable_[\w-]+$/.test(config.key || '')) {
+      status.textContent='Game rankings are unavailable until online accounts are configured.';
+      return;
+    }
+    if(!cloudSession121?.access_token) {
+      status.textContent='Sign in under Personnel Access to compare scores with other players.';
+      return;
+    }
+    const controls=el('div','',area);
+    el('p','Share your best score to compare with players who took the same practice exam. Percentile is the share of other ranked players you scored higher than. Ties share a rank.',area);
+    async function update(operation) {
+      for(const button of controls.children) button.disabled=true;
+      status.textContent='Loading practice ranking…';
+      try {
+        const response=await fetch(new URL('/rest/v1/rpc/academy_exam_rank',server),{
+          method:'POST',
+          headers:{apikey:config.key,Authorization:'Bearer '+cloudSession121.access_token,'Content-Type':'application/json'},
+          body:JSON.stringify({exam_grade:grade,exam_edition:data.edition,practice_score:operation==='submit'?data.score:null,operation})
+        });
+        if(!response.ok) throw Error('Practice rankings unavailable');
+        const rank=await response.json();
+        if(rank.ranked) {
+          const percentile=rank.percentile===null ? 'Percentile available once another player joins.' :
+            'Scored higher than '+rank.percentile+'% of other ranked players.';
+          status.textContent='Rank '+rank.rank+' of '+rank.players+' · '+percentile+' Best score '+rank.best+' / 175.';
+        } else {
+          status.textContent=rank.removed?'Score removed from the practice ranking.':'Share your score to see your rank and percentile.';
+        }
+      } catch { status.textContent='Practice rankings are unavailable right now. Check your connection or sign in again.'; }
+      finally { for(const button of controls.children) button.disabled=false; }
+    }
+    btn(controls,'Share score and show rank',()=>update('submit'));
+    btn(controls,'Remove my shared score',()=>update('remove'));
+    update('view');
   }
 
   function questionSet121(grade) {
@@ -1786,7 +1955,7 @@ if (legacyDiagnostics) {
 
   const saveKeys121 = [
     'ls-study-v2','ls-rpg-v3','ls-v7-profile','ls8-work','ls11-campaign','ls10-exam',
-    'ls10-exam-E4','ls10-exam-E6','ls74-journal','ls74-reading','ls74-records','ls-publication-packs',
+    'ls10-exam-E4','ls10-exam-E6',fullExamKey121('E5'),fullExamKey121('E6'),'ls74-journal','ls74-reading','ls74-records','ls-publication-packs',
     handoffKey121,...catalog121.map(entry => 'ls121-reader:' + entry.id)
   ];
 
