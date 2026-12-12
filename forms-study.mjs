@@ -132,13 +132,31 @@ for (const grade of ['E5','E6']) {
   }));
 }
 
-export const formWorksheets = {
-  'DD 1348-1A': [['Document number'],['Stock or part number'],['Item description'],['Unit of issue'],['Quantity released','number'],['Quantity received','number'],['Receiving activity']],
-  'DD 1149': [['Requisition or document number'],['From activity'],['To activity'],['Item description'],['Unit of issue'],['Quantity','number'],['Released by'],['Received by']],
-  'DD 1155': [['Order number'],['Supplier'],['Delivery address'],['Line item'],['Quantity','number'],['Unit price','money'],['Extended total','money']],
-  'DD 250': [['Contract or order number'],['Shipment number'],['Item description'],['Quantity inspected','number'],['Quantity accepted','number'],['Acceptance remarks']],
-  'DD 200': [['Property identifier'],['Item description'],['Quantity affected','number'],['Date discovered','date'],['Circumstances'],['Supporting records']],
-  'DD 1384': [['Transportation control number'],['Origin'],['Destination'],['Shipment description'],['Piece count','number'],['Handling notes']],
-  'SF 364': [['Document number'],['Stock or part number'],['Quantity expected','number'],['Quantity received','number'],['Discrepancy description'],['Supporting records']],
-  'SF 368': [['Report control number'],['Stock or part number'],['Lot or serial number'],['Defect description'],['Quantity affected','number'],['Supporting evidence']]
+// Coordinates are measured on the original publication page at 370 × 479 display pixels.
+export const formPracticePages = {
+  'DD 1348-1A': ['ls-c',143,[
+    ['Unit of issue',165,252,15,8],['Quantity',181,252,27,8],['Document number',208,252,65,8],
+    ['Quantity received',225,324,53,9],['Date received',225,334,53,9],['Received by',225,344,53,9]]],
+  'DD 1149': ['ls-c',144,[
+    ['From activity',47,181,155,12],['To activity',47,197,155,12],['Item description',53,285,125,10],
+    ['Unit of issue',202,285,23,10],['Quantity',226,285,24,10],['Unit price',250,285,28,10],['Amount',285,285,34,10]]],
+  'DD 1155': ['ls-c',145,[
+    ['Order number',126,116,42,9],['Supplier',75,153,100,14],['Line item',94,271,108,11],
+    ['Quantity',205,271,20,11],['Unit price',247,271,28,11],['Extended total',276,271,20,11]]],
+  'DD 250': ['ls-c',147,[
+    ['Contract or order number',60,79,108,8],['Shipment number',195,79,53,8],['Item description',85,202,102,10],
+    ['Quantity inspected',196,202,22,10],['Acceptance remarks',59,350,247,20]]],
+  'DD 200': ['ls-c',215,[
+    ['Date discovered',243,63,59,8],['Stock number',62,80,57,9],['Item description',122,80,76,9],
+    ['Quantity',208,80,18,9],['Circumstances',61,110,243,15],['Corrective action',61,149,243,15]]],
+  'DD 1384': ['ls-c',263,[
+    ['Transportation control number',39,43,102,9],['Shipment description',39,87,101,10],
+    ['Origin activity',142,55,39,9],['Destination activity',231,55,48,9],['Handling notes',37,266,290,10]]],
+  'SF 364': ['p485-i9',386,[
+    ['Report number',183,78,45,8],['From activity',63,102,104,14],['Shipper',63,128,104,14],
+    ['Item and stock number',62,173,76,11],['Quantity shipped',141,172,33,11],['Quantity received',188,172,22,11],
+    ['Discrepancy description',62,208,226,13]]],
+  'SF 368': ['p485-i9',398,[
+    ['Report control number',140,84,51,8],['Originating activity',54,97,128,12],
+    ['Stock number',55,184,69,10],['Part number',125,184,70,10],['Defect description',55,309,258,13]]]
 };

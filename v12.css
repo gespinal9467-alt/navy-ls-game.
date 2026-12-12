@@ -297,3 +297,11 @@ body:has(#v7menu:not([hidden]))>h1{display:none!important}
 
 .creator-uniform-preview { margin: .65rem auto 0; max-width: 26rem; }
 .creator-uniform-preview svg { display: block; width: 100%; height: auto; border-radius: .45rem; }
+
+.practice-entries input.mapped-practice-field {
+  padding: 0 1px; min-height: 0; box-sizing: border-box;
+  border: 1px solid #237ac1; border-radius: 1px; background: #e7f5ff66;
+  color: #08182c; font-size: clamp(.55rem,1vw,.88rem);
+}
+.practice-entries input.mapped-practice-field:focus,
+.practice-entries input.mapped-practice-field:not(:placeholder-shown) { background: #e7f5ff; }
